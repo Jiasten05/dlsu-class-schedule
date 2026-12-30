@@ -7,7 +7,7 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
 
   // User's 9-shade DLSU green palette with WCAG AA (>= 4.5:1) verified ink pairings
   const DLSU_GREENS = [

@@ -19,6 +19,7 @@ const MIME_TYPES = {
   '.mjs': 'application/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.wasm': 'application/wasm',
   '.gz': 'application/octet-stream',
   '.png': 'image/png',
@@ -137,9 +138,12 @@ function createStaticServer() {
       }
 
       const ext = path.extname(resolved).toLowerCase();
+      const baseName = path.basename(resolved).toLowerCase();
       const headers = {
         'Content-Type': MIME_TYPES[ext] || 'application/octet-stream',
-        'Cache-Control': ext === '.html' || ext === '.js' ? 'no-store' : 'public, max-age=31536000',
+        'Cache-Control': (ext === '.html' || ext === '.webmanifest' || baseName === 'sw.js' || baseName === 'schedule-engine.js')
+          ? 'no-store'
+          : 'public, max-age=31536000',
       };
       res.writeHead(200, headers);
       fs.createReadStream(resolved).pipe(res);

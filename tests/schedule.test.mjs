@@ -262,6 +262,9 @@ test('index.html inline script parses cleanly, all DOM IDs exist, and Apple HIG 
   assert.ok(html.includes('prefers-reduced-motion'), 'respects prefers-reduced-motion');
   assert.ok(html.includes('prefers-reduced-transparency'), 'respects prefers-reduced-transparency');
   assert.ok(html.includes('prefers-contrast: more'), 'respects prefers-contrast');
-  assert.equal(engine.APP_VERSION, '1.0.0');
+  assert.equal(engine.APP_VERSION, '1.1.0');
   assert.ok(html.includes(`v${engine.APP_VERSION}`), 'index.html displays matching app version');
+  assert.ok(html.includes('manifest.webmanifest'), 'index.html links PWA manifest');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'sw.js')), 'service worker exists');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'local-server.ps1')), 'zero-Node PowerShell server exists');
 });
