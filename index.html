@@ -1907,16 +1907,6 @@
             </button>
           </div>
 
-          <button type="button" id="install-app-btn" class="btn btn-primary-soft" hidden>
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="5" y="2" width="14" height="20" rx="2"/>
-              <path d="M12 7v6"/>
-              <path d="m9 10 3 3 3-3"/>
-              <path d="M12 18h.01"/>
-            </svg>
-            <span>Install App</span>
-          </button>
-
           <button type="button" id="open-import-btn" class="btn btn-primary-soft">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
@@ -4282,27 +4272,7 @@
       window.addEventListener('online', updateVersionIndicator);
       window.addEventListener('offline', updateVersionIndicator);
 
-      // Progressive Web App install button & offline service worker
-      const installAppBtn = document.getElementById('install-app-btn');
-      let deferredInstallPrompt = null;
-      window.addEventListener('beforeinstallprompt', (e) => {
-        e.preventDefault();
-        deferredInstallPrompt = e;
-        if (installAppBtn) installAppBtn.hidden = false;
-      });
-      if (installAppBtn) {
-        installAppBtn.addEventListener('click', async () => {
-          if (!deferredInstallPrompt) return;
-          deferredInstallPrompt.prompt();
-          try { await deferredInstallPrompt.userChoice; } catch {}
-          deferredInstallPrompt = null;
-          installAppBtn.hidden = true;
-        });
-      }
-      window.addEventListener('appinstalled', () => {
-        deferredInstallPrompt = null;
-        if (installAppBtn) installAppBtn.hidden = true;
-      });
+      // Offline service worker (PWA)
       if ('serviceWorker' in navigator && (window.location.protocol === 'https:' || window.location.hostname === '127.0.0.1' || window.location.hostname === 'localhost')) {
         window.addEventListener('load', () => {
           navigator.serviceWorker.register('./sw.js').catch(() => {});

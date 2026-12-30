@@ -4,7 +4,7 @@ Version history for the DLSU Class Schedule Generator.
 
 ## v1.1.0 (2026-12-31)
 
-- Added Progressive Web App (PWA) support (`manifest.webmanifest`, `sw.js`, SVG/PNG app icons, and an **Install App** button in the top bar) so the GitHub Pages site installs as an offline desktop or mobile app and caches the offline OCR bundle.
+- Added Progressive Web App (PWA) support (`manifest.webmanifest`, `sw.js`, and SVG/PNG app icons) so the GitHub Pages site installs as an offline desktop or mobile app via the browser's address bar or Share menu and caches the offline OCR bundle.
 - Added a zero-dependency Windows PowerShell local server (`local-server.ps1`) with in-process Windows Native OCR (`POST /api/ocr`) so local Windows users no longer need Node.js installed.
 - Upgraded `Open Schedule Generator.cmd` to auto-create a Desktop shortcut on first launch and switch automatically between Node.js (`server.mjs`) and built-in Windows PowerShell (`local-server.ps1`).
 - Added `Launch Schedule Generator.command` for macOS and Linux launching, rewrote `README.md` with a plain-English step-by-step installation guide and FAQ for non-programmers, and published `DLSU-Class-Schedule-v1.1.0.zip`.
