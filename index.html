@@ -1,0 +1,4222 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>DLSU Class Schedule Generator</title>
+  <style>
+    /* =========================================================================
+       Apple HIG Two-Layer Liquid Glass System — DLSU 9-Shade Green Palette
+       Functional Layer: Liquid Glass (sticky topbar, modal sheets)
+       Content Layer:    Opaque grouped surfaces (bento board, inspector, list)
+       ========================================================================= */
+    :root,
+    html[data-theme="dark"] {
+      color-scheme: dark;
+
+      /* Apple System Typography */
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+        "Segoe UI Variable", "Segoe UI", system-ui, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, "Cascadia Mono", Menlo, Consolas, monospace;
+
+      /* User 9-Shade DLSU Green Ramp */
+      --dlsu-900: #276221;
+      --dlsu-800: #3b8132;
+      --dlsu-700: #46923c;
+      --dlsu-600: #52a447;
+      --dlsu-500: #5bb450;
+      --dlsu-400: #72bf6a;
+      --dlsu-300: #8bca84;
+      --dlsu-200: #acd8a7;
+      --dlsu-100: #cce7c9;
+
+      /* Content Layer Surfaces — Pure OLED Black + Apple Dark Elevated Hierarchy */
+      --bg-canvas: #000000;
+      --bg-card: #1c1c1e;
+      --bg-card-subtle: #141416;
+      --bg-elevated: #2c2c2e;
+      --bg-control: #141715;
+      --bg-control-hover: #212722;
+
+      /* Labels & Separators */
+      --label-primary: #ffffff;
+      --label-secondary: rgba(235, 235, 245, 0.74);
+      --label-tertiary: rgba(235, 235, 245, 0.56);
+      --separator: rgba(255, 255, 255, 0.11);
+      --separator-strong: rgba(255, 255, 255, 0.19);
+
+      /* Fills */
+      --fill-primary: rgba(120, 120, 128, 0.36);
+      --fill-secondary: rgba(120, 120, 128, 0.28);
+      --fill-tertiary: rgba(118, 118, 128, 0.20);
+
+      /* Interactive DLSU Green Accents (Dark Mode — WCAG AA verified) */
+      --accent: #5bb450;
+      --accent-strong: #46923c;
+      --accent-deep: #276221;
+      --accent-on: #041505;
+      --accent-ink: #8bca84;
+      --accent-tint: rgba(91, 180, 80, 0.18);
+      --accent-border: rgba(114, 191, 106, 0.36);
+      --focus-ring: rgba(114, 191, 106, 0.52);
+
+      /* Semantic Status Colors */
+      --pass-ink: #72bf6a;
+      --pass-bg: rgba(91, 180, 80, 0.16);
+      --pass-border: rgba(114, 191, 106, 0.34);
+      --warn-ink: #ff9f0a;
+      --warn-bg: rgba(255, 159, 10, 0.16);
+      --warn-border: rgba(255, 159, 10, 0.34);
+      --fail-ink: #ff453a;
+      --fail-bg: rgba(255, 69, 58, 0.16);
+      --fail-border: rgba(255, 69, 58, 0.38);
+
+      /* Liquid Glass — Functional Layer ONLY */
+      --glass-bg: linear-gradient(
+        180deg,
+        rgba(28, 40, 29, 0.74) 0%,
+        rgba(17, 22, 18, 0.66) 100%
+      );
+      --glass-solid-fallback: #1c1c1e;
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+      --glass-shadow: 0 14px 40px rgba(0, 0, 0, 0.62), 0 2px 10px rgba(0, 0, 0, 0.36);
+      --glass-blur: blur(28px) saturate(190%);
+      --glass-btn-bg: rgba(255, 255, 255, 0.08);
+      --glass-btn-hover: rgba(255, 255, 255, 0.14);
+      --glass-btn-border: rgba(255, 255, 255, 0.14);
+
+      /* Ambient Lasallian Canopy Glow behind Liquid Glass */
+      --ambient-bg:
+        radial-gradient(660px 360px at 14% -6%, rgba(59, 129, 50, 0.28), transparent 68%),
+        radial-gradient(520px 320px at 86% 2%, rgba(91, 180, 80, 0.16), transparent 70%),
+        radial-gradient(760px 440px at 50% 108%, rgba(39, 98, 33, 0.16), transparent 72%);
+
+      /* Concentric Radii */
+      --radius-pill: 999px;
+      --radius-sheet: 24px;
+      --radius-card: 20px;
+      --radius-control: 12px;
+      --radius-inner: 10px;
+
+      /* Spring Easing */
+      --ease-spring: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Schedule Grid Row Height */
+      --hour-row-h: 72px;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+
+      --bg-canvas: #f2f2f7;
+      --bg-card: #ffffff;
+      --bg-card-subtle: #f7f8f7;
+      --bg-elevated: #ffffff;
+      --bg-control: #f2f2f7;
+      --bg-control-hover: #e5e5ea;
+
+      --label-primary: #000000;
+      --label-secondary: rgba(60, 60, 67, 0.78);
+      --label-tertiary: rgba(60, 60, 67, 0.62);
+      --separator: rgba(60, 60, 67, 0.15);
+      --separator-strong: rgba(60, 60, 67, 0.26);
+
+      --fill-primary: rgba(120, 120, 128, 0.20);
+      --fill-secondary: rgba(120, 120, 128, 0.15);
+      --fill-tertiary: rgba(118, 118, 128, 0.11);
+
+      /* High-Contrast DLSU Greens for Light Mode (>= 7:1) */
+      --accent: #276221;
+      --accent-strong: #1e4e19;
+      --accent-deep: #173c13;
+      --accent-on: #ffffff;
+      --accent-ink: #276221;
+      --accent-tint: rgba(39, 98, 33, 0.11);
+      --accent-border: rgba(39, 98, 33, 0.28);
+      --focus-ring: rgba(39, 98, 33, 0.36);
+
+      --pass-ink: #276221;
+      --pass-bg: rgba(59, 129, 50, 0.13);
+      --pass-border: rgba(39, 98, 33, 0.28);
+      --warn-ink: #b85000;
+      --warn-bg: rgba(201, 52, 0, 0.11);
+      --warn-border: rgba(201, 52, 0, 0.26);
+      --fail-ink: #d70015;
+      --fail-bg: rgba(215, 0, 21, 0.10);
+      --fail-border: rgba(215, 0, 21, 0.26);
+
+      --glass-bg: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.78) 0%,
+        rgba(244, 249, 244, 0.68) 100%
+      );
+      --glass-solid-fallback: #ffffff;
+      --glass-border: rgba(255, 255, 255, 0.84);
+      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.96),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.08), 0 1px 4px rgba(0, 0, 0, 0.05);
+      --glass-blur: blur(26px) saturate(185%);
+      --glass-btn-bg: rgba(118, 118, 128, 0.10);
+      --glass-btn-hover: rgba(118, 118, 128, 0.17);
+      --glass-btn-border: rgba(60, 60, 67, 0.10);
+
+      --ambient-bg:
+        radial-gradient(640px 360px at 14% -6%, rgba(82, 164, 71, 0.16), transparent 68%),
+        radial-gradient(520px 320px at 86% 2%, rgba(172, 216, 167, 0.22), transparent 70%);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    ::selection {
+      background: var(--accent-tint);
+      color: var(--label-primary);
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background-color: var(--bg-canvas);
+      background-image: var(--ambient-bg);
+      background-attachment: fixed;
+      color: var(--label-primary);
+      font-family: var(--font-sans);
+      font-size: 0.9375rem;
+      line-height: 1.48;
+      -webkit-font-smoothing: antialiased;
+      caret-color: var(--accent);
+      accent-color: var(--accent);
+      transition: background-color 240ms var(--ease-spring), color 200ms var(--ease-spring);
+    }
+
+    button, input, select, textarea {
+      font: inherit;
+      color: inherit;
+    }
+
+    select option {
+      background-color: var(--bg-card);
+      color: var(--label-primary);
+    }
+
+    :focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* =========================================================================
+       App Shell & Floating Liquid Glass Topbar
+       ========================================================================= */
+    .app-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: max(14px, env(safe-area-inset-top)) 20px max(28px, env(safe-area-inset-bottom));
+      gap: 18px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: max(12px, env(safe-area-inset-top));
+      z-index: 40;
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 14px 10px 16px;
+      border-radius: 26px;
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow), var(--glass-specular);
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 13px;
+      background: linear-gradient(155deg, var(--dlsu-500) 0%, var(--dlsu-900) 100%);
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.1875rem;
+      font-weight: 700;
+      line-height: 1.2;
+      letter-spacing: -0.024em;
+      color: var(--label-primary);
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 0.8125rem;
+      color: var(--label-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 50ch;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Segmented Controls (Concentric HIG Pill) */
+    .segmented {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: var(--fill-tertiary);
+      border: 0.5px solid var(--glass-btn-border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 0 11px;
+      border: 0;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--label-secondary);
+      font-size: 0.8125rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 180ms var(--ease-spring), color 180ms var(--ease-spring), box-shadow 180ms var(--ease-spring), transform 140ms var(--ease-spring);
+    }
+
+    .seg-btn:active { transform: scale(0.96); }
+
+    .seg-btn[aria-pressed="true"] {
+      background: var(--bg-card);
+      color: var(--label-primary);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+    }
+
+    html[data-theme="light"] .seg-btn[aria-pressed="true"] {
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
+    }
+
+    /* Apple HIG Button Hierarchy */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 38px;
+      padding: 0 14px;
+      border-radius: var(--radius-pill);
+      border: 0.5px solid var(--glass-btn-border);
+      background-color: var(--glass-btn-bg);
+      color: var(--label-primary);
+      font-size: 0.875rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-spring), border-color 160ms var(--ease-spring), color 160ms var(--ease-spring), transform 140ms var(--ease-spring), box-shadow 160ms var(--ease-spring);
+    }
+
+    .btn:hover { background-color: var(--glass-btn-hover); }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent) 0%, var(--accent-strong) 100%);
+      color: var(--accent-on);
+      border-color: transparent;
+      box-shadow: 0 4px 14px rgba(39, 98, 33, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+    .btn-primary:hover { filter: brightness(1.06); }
+
+    .btn-primary-soft {
+      background-color: var(--accent-tint);
+      border-color: var(--accent-border);
+      color: var(--accent-ink);
+    }
+    .btn-primary-soft:hover {
+      background-color: rgba(91, 180, 80, 0.25);
+    }
+    html[data-theme="light"] .btn-primary-soft:hover {
+      background-color: rgba(39, 98, 33, 0.17);
+    }
+
+    .btn-danger-soft {
+      background-color: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: var(--fail-ink);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 0 11px;
+      font-size: 0.8125rem;
+    }
+
+    .btn-icon-only {
+      width: 34px;
+      min-height: 34px;
+      padding: 0;
+      border-radius: var(--radius-control);
+    }
+
+    /* Notice Bar */
+    .notice-bar {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 10px 14px;
+      border-radius: 16px;
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.875rem;
+      color: var(--label-primary);
+    }
+    .notice-bar[hidden] { display: none; }
+    .notice-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+
+    /* =========================================================================
+       Main Two-Column Workspace
+       ========================================================================= */
+    .workspace {
+      max-width: 1380px;
+      width: 100%;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 388px;
+      gap: 18px;
+      align-items: start;
+    }
+
+    /* Opaque Apple HIG Grouped Cards */
+    .hig-card {
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-card);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.14);
+      overflow: hidden;
+    }
+    html[data-theme="light"] .hig-card {
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.04);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 0.5px solid var(--separator);
+      flex-wrap: wrap;
+    }
+
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .icon-tile {
+      flex-shrink: 0;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background-color: var(--accent-tint);
+      border: 0.5px solid var(--accent-border);
+      color: var(--accent-ink);
+    }
+
+    .icon-tile.is-warn {
+      background-color: var(--warn-bg);
+      border-color: var(--warn-border);
+      color: var(--warn-ink);
+    }
+
+    .icon-tile.is-fail {
+      background-color: var(--fail-bg);
+      border-color: var(--fail-border);
+      color: var(--fail-ink);
+    }
+
+    .card-header h2 {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: -0.016em;
+      color: var(--label-primary);
+    }
+
+    /* Board Toolbar */
+    .board-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--separator);
+      flex-wrap: wrap;
+    }
+
+    .board-controls-left,
+    .board-controls-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 11px;
+      border-radius: var(--radius-pill);
+      font-size: 0.75rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      border: 0.5px solid var(--pass-border);
+      background-color: var(--pass-bg);
+      color: var(--pass-ink);
+    }
+    .status-chip[data-state="conflict"] {
+      border-color: var(--fail-border);
+      background-color: var(--fail-bg);
+      color: var(--fail-ink);
+    }
+    .status-chip[data-state="flexible"] {
+      border-color: var(--warn-border);
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    /* =========================================================================
+       Rounded-Bento CLASS SCHEDULE Board (Faithful to User Reference)
+       ========================================================================= */
+    .board-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 14px;
+      background-color: var(--bg-card-subtle);
+    }
+
+    .bento-board {
+      --bento-bg: #e4e4df;
+      --bento-cell: #e4e4df;
+      --bento-border: #232320;
+      --bento-ink: #1d1d1b;
+      --bento-muted: #52524c;
+      --bento-input-hover: rgba(35, 35, 32, 0.05);
+      --bento-radius: 16px;
+
+      min-width: 700px;
+      background-color: var(--bento-bg);
+      color: var(--bento-ink);
+      border-radius: 18px;
+      padding: 18px;
+      transition: background-color 220ms var(--ease-spring), color 200ms var(--ease-spring);
+    }
+
+    .bento-board[data-board-theme="dark"] {
+      --bento-bg: #111412;
+      --bento-cell: #161a17;
+      --bento-border: rgba(255, 255, 255, 0.22);
+      --bento-ink: #f4f7f3;
+      --bento-muted: rgba(235, 245, 236, 0.68);
+      --bento-input-hover: rgba(255, 255, 255, 0.06);
+    }
+
+    .bento-board[data-board-theme="light"] {
+      --bento-bg: #ffffff;
+      --bento-cell: #ffffff;
+      --bento-border: #2c2c2e;
+      --bento-ink: #111111;
+      --bento-muted: #55555a;
+      --bento-input-hover: rgba(0, 0, 0, 0.04);
+    }
+
+    /* Top Bento Header Row: CLASS SCHEDULE | NAME: | CLASS: */
+    .bento-top-row {
+      display: grid;
+      grid-template-columns: minmax(0, 3.2fr) minmax(120px, 1fr) minmax(120px, 1fr);
+    }
+
+    .bento-title-cell,
+    .bento-meta-cell {
+      background-color: var(--bento-cell);
+      border: 1.25px solid var(--bento-border);
+      border-radius: var(--bento-radius);
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 82px;
+    }
+
+    .bento-title-cell {
+      justify-content: center;
+    }
+
+    .bento-title-text {
+      margin: 0;
+      font-size: clamp(1.5rem, 2.5vw, 2.25rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      color: var(--bento-ink);
+    }
+
+    .bento-meta-cell {
+      justify-content: flex-start;
+      gap: 4px;
+      padding: 10px 14px;
+    }
+
+    .bento-field-label {
+      font-size: 0.6875rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--bento-muted);
+      user-select: none;
+    }
+
+    .bento-inline-input {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      color: var(--bento-ink);
+      font-size: 0.9375rem;
+      font-weight: 600;
+      padding: 4px 6px;
+      margin: 0 -6px;
+      border-radius: 8px;
+      transition: background-color 140ms ease;
+    }
+    .bento-inline-input::placeholder {
+      color: var(--bento-muted);
+      opacity: 0.6;
+      font-weight: 400;
+    }
+    .bento-inline-input:hover,
+    .bento-inline-input:focus {
+      background-color: var(--bento-input-hover);
+      outline: none;
+    }
+
+    /* Day Header Row: TIME | MONDAY ... FRIDAY (| SATURDAY) */
+    .bento-days-row {
+      display: grid;
+      grid-template-columns: 82px repeat(var(--day-count, 5), minmax(0, 1fr));
+    }
+
+    .bento-day-head {
+      background-color: var(--bento-cell);
+      border: 1.25px solid var(--bento-border);
+      border-radius: var(--bento-radius);
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: var(--bento-ink);
+      padding: 0 6px;
+    }
+
+    /* Grid Body: Background rounded cells + Exact-positioned Course Blocks Overlay */
+    .bento-grid-wrap {
+      position: relative;
+    }
+
+    .bento-grid-bg {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .bento-hour-row {
+      display: grid;
+      grid-template-columns: 82px repeat(var(--day-count, 5), minmax(0, 1fr));
+      height: var(--hour-row-h);
+    }
+
+    .bento-time-cell,
+    .bento-slot-cell {
+      background-color: var(--bento-cell);
+      border: 1.25px solid var(--bento-border);
+      border-radius: var(--bento-radius);
+    }
+
+    .bento-time-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--bento-ink);
+      padding: 0 4px;
+    }
+
+    /* Overlay columns matching day columns */
+    .bento-events-layer {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 82px;
+      display: grid;
+      grid-template-columns: repeat(var(--day-count, 5), minmax(0, 1fr));
+      pointer-events: none;
+    }
+
+    .bento-day-col {
+      position: relative;
+      height: 100%;
+    }
+
+    /* Course Block inside Bento Grid */
+    .course-block {
+      position: absolute;
+      z-index: 2;
+      pointer-events: auto;
+      border-radius: 13px;
+      padding: 6px 8px;
+      border: 1.5px solid var(--block-border, rgba(0, 0, 0, 0.22));
+      background-color: var(--block-bg, #276221);
+      color: var(--block-ink, #ffffff);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 2px;
+      overflow: hidden;
+      text-align: left;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      transition: transform 160ms var(--ease-spring), box-shadow 160ms var(--ease-spring), filter 160ms var(--ease-spring);
+    }
+
+    .course-block:hover {
+      z-index: 10;
+      transform: translateY(-1px) scale(1.01);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      filter: brightness(1.04);
+    }
+
+    .course-block.is-online {
+      border-style: dashed;
+    }
+
+    .course-block.is-conflict {
+      box-shadow: 0 0 0 2.5px #ff3b30, 0 6px 16px rgba(255, 59, 48, 0.35);
+      border-color: #ff3b30;
+    }
+
+    .block-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .block-code {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block-sec {
+      font-family: var(--font-mono);
+      font-size: 0.675rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 6px;
+      background-color: var(--block-pill, rgba(255, 255, 255, 0.18));
+      flex-shrink: 0;
+      line-height: 1.25;
+    }
+
+    .block-time {
+      font-family: var(--font-mono);
+      font-size: 0.675rem;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--block-ink-muted, rgba(255, 255, 255, 0.85));
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block-badges {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 2px;
+    }
+
+    .block-room-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background-color: var(--block-pill, rgba(255, 255, 255, 0.18));
+      font-size: 0.675rem;
+      font-weight: 700;
+      line-height: 1.3;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .block-flag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 5px;
+      border-radius: 999px;
+      font-size: 0.625rem;
+      font-weight: 700;
+      line-height: 1.3;
+    }
+
+    .block-flag-pill.is-conflict {
+      background-color: #d70015;
+      color: #ffffff;
+    }
+
+    .block-flag-pill.is-flexible {
+      background-color: rgba(0, 0, 0, 0.24);
+      color: #ffffff;
+    }
+
+    /* Compact block density when narrow lane or <= 60 min */
+    .course-block.is-compact {
+      padding: 4px 6px;
+    }
+    .course-block.is-compact .block-code { font-size: 0.75rem; }
+    .course-block.is-compact .block-time { font-size: 0.625rem; }
+    .course-block.is-compact .block-room-pill { font-size: 0.625rem; padding: 1px 4px; }
+
+    /* Bottom Bento NOTES Cell */
+    .bento-notes-cell {
+      background-color: var(--bento-cell);
+      border: 1.25px solid var(--bento-border);
+      border-radius: var(--bento-radius);
+      padding: 10px 14px;
+      min-height: 86px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bento-notes-textarea {
+      width: 100%;
+      min-height: 52px;
+      border: 0;
+      background: transparent;
+      color: var(--bento-ink);
+      font-size: 0.875rem;
+      line-height: 1.45;
+      resize: vertical;
+      padding: 4px 6px;
+      margin: 0 -6px;
+      border-radius: 8px;
+    }
+    .bento-notes-textarea::placeholder {
+      color: var(--bento-muted);
+      opacity: 0.65;
+    }
+    .bento-notes-textarea:hover,
+    .bento-notes-textarea:focus {
+      background-color: var(--bento-input-hover);
+      outline: none;
+    }
+
+    /* =========================================================================
+       Right Inspector & Course Rail
+       ========================================================================= */
+    .rail {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 84px;
+    }
+
+    .stats-strip {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1px;
+      background-color: var(--separator);
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .stat-cell {
+      background-color: var(--bg-card);
+      padding: 12px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-size: 1.25rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--label-primary);
+      line-height: 1.15;
+    }
+
+    .stat-label {
+      margin-top: 3px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--label-secondary);
+    }
+
+    .inspector-body {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .overlap-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      border: 0.5px solid var(--pass-border);
+      background-color: var(--pass-bg);
+      color: var(--pass-ink);
+      font-size: 0.8125rem;
+      line-height: 1.4;
+    }
+
+    .overlap-banner.is-conflict {
+      border-color: var(--fail-border);
+      background-color: var(--fail-bg);
+      color: var(--fail-ink);
+    }
+
+    .overlap-banner.is-flexible {
+      border-color: var(--warn-border);
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+    }
+
+    .overlap-banner svg {
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .overlap-banner strong {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .overlap-banner span {
+      color: var(--label-secondary);
+      display: block;
+    }
+
+    .overlap-banner.is-conflict span {
+      color: var(--fail-ink);
+    }
+
+    .overlap-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .overlap-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background-color: var(--bg-card-subtle);
+      border: 0.5px solid var(--separator);
+      font-size: 0.8125rem;
+    }
+
+    .overlap-row.is-conflict {
+      border-color: var(--fail-border);
+      background-color: var(--fail-bg);
+    }
+
+    .overlap-row-title {
+      font-weight: 700;
+      color: var(--label-primary);
+    }
+
+    .overlap-row.is-conflict .overlap-row-title {
+      color: var(--fail-ink);
+    }
+
+    .overlap-row-meta {
+      margin-top: 2px;
+      font-size: 0.75rem;
+      color: var(--label-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Course List */
+    .course-list {
+      display: flex;
+      flex-direction: column;
+      max-height: 440px;
+      overflow-y: auto;
+    }
+
+    .course-item {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 0.5px solid var(--separator);
+      transition: background-color 140ms ease;
+    }
+    .course-item:last-child { border-bottom: none; }
+    .course-item:hover { background-color: var(--bg-card-subtle); }
+
+    .course-item-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .swatch-btn {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      margin-top: 1px;
+      border-radius: 8px;
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 140ms var(--ease-spring);
+    }
+    .swatch-btn:hover { transform: scale(1.1); }
+
+    .course-item-info {
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+
+    .course-item-headline {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .course-item-code {
+      font-weight: 700;
+      font-size: 0.9375rem;
+      letter-spacing: -0.015em;
+      color: var(--label-primary);
+    }
+
+    .mini-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 600;
+      background-color: var(--fill-tertiary);
+      color: var(--label-secondary);
+    }
+
+    .mini-chip.is-flex {
+      background-color: var(--warn-bg);
+      color: var(--warn-ink);
+      font-family: var(--font-sans);
+    }
+
+    .course-item-title {
+      margin-top: 2px;
+      font-size: 0.78rem;
+      color: var(--label-secondary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .course-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .session-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding-left: 34px;
+    }
+
+    .session-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      background-color: var(--bg-control);
+      border: 0.5px solid var(--separator);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--label-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .session-chip.is-online {
+      border-style: dashed;
+      border-color: var(--accent-border);
+      color: var(--accent-ink);
+    }
+
+    .course-item-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-left: 34px;
+    }
+
+    /* Apple HIG Switch */
+    .hig-switch-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--label-secondary);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .hig-switch {
+      position: relative;
+      width: 38px;
+      height: 22px;
+      appearance: none;
+      -webkit-appearance: none;
+      background-color: var(--fill-primary);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background-color 180ms var(--ease-spring);
+      flex-shrink: 0;
+      margin: 0;
+    }
+
+    .hig-switch::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.3);
+      transition: transform 180ms var(--ease-spring);
+    }
+
+    .hig-switch:checked {
+      background-color: var(--accent);
+    }
+
+    .hig-switch:checked::after {
+      transform: translateX(16px);
+    }
+
+    /* Inline Multi-Group Color Palette Picker */
+    .swatch-picker-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 8px 0 2px 34px;
+    }
+    .swatch-picker-wrap.is-modal {
+      padding: 2px 0 0 0;
+    }
+    .swatch-group-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--label-secondary);
+      margin-bottom: 4px;
+    }
+    .swatch-picker-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .swatch-picker-row[hidden] { display: none; }
+
+    .swatch-dot {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-spring);
+    }
+    .swatch-dot:hover { transform: scale(1.16); }
+    .swatch-dot[aria-pressed="true"] {
+      border-color: var(--label-primary);
+      box-shadow: 0 0 0 2px var(--bg-card);
+    }
+
+    .custom-color-label {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 24px;
+      padding: 0 8px 0 4px;
+      border-radius: 999px;
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--bg-control);
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--label-primary);
+      cursor: pointer;
+      transition: border-color 140ms ease, background-color 140ms ease;
+    }
+    .custom-color-label:hover {
+      border-color: var(--accent);
+      background-color: var(--bg-control-hover);
+    }
+    .custom-color-input {
+      width: 16px;
+      height: 16px;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      cursor: pointer;
+    }
+    .custom-color-input::-webkit-color-swatch-wrapper { padding: 0; }
+    .custom-color-input::-webkit-color-swatch { border: 1px solid rgba(255,255,255,0.28); border-radius: 999px; }
+
+    /* Empty State */
+    .empty-state {
+      padding: 28px 18px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      background-color: var(--accent-tint);
+      border: 0.5px solid var(--accent-border);
+      color: var(--accent-ink);
+    }
+
+    .empty-state h3 {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--label-primary);
+    }
+
+    .empty-state p {
+      margin: 0;
+      font-size: 0.8125rem;
+      color: var(--label-secondary);
+      max-width: 30ch;
+    }
+
+    .empty-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px;
+      border-top: 0.5px solid var(--separator);
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       Functional Layer: Liquid Glass Modal Sheets (<dialog>)
+       ========================================================================= */
+    .hig-dialog {
+      width: min(640px, calc(100vw - 24px));
+      max-height: calc(100vh - 32px);
+      margin: auto;
+      padding: 0;
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-sheet);
+      background: var(--glass-bg);
+      -webkit-backdrop-filter: var(--glass-blur);
+      backdrop-filter: var(--glass-blur);
+      color: var(--label-primary);
+      box-shadow: 0 28px 64px rgba(0, 0, 0, 0.65), var(--glass-specular);
+      overflow: hidden;
+    }
+
+    .hig-dialog.is-wide {
+      width: min(820px, calc(100vw - 24px));
+    }
+
+    .hig-dialog[open] {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .hig-dialog::backdrop {
+      background-color: rgba(0, 0, 0, 0.58);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
+    }
+
+    .dialog-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      border-bottom: 0.5px solid var(--separator);
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 1.0625rem;
+      font-weight: 700;
+      letter-spacing: -0.016em;
+    }
+
+    .dialog-body {
+      padding: 16px 18px;
+      background-color: var(--bg-card-subtle);
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .dialog-footer {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 14px 18px;
+      border-top: 0.5px solid var(--separator);
+    }
+
+    .dialog-footer .spacer-end {
+      margin-inline-end: auto;
+    }
+
+    /* Form Inputs inside Dialogs */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-grid-3 {
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr 0.8fr;
+      gap: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--label-secondary);
+    }
+
+    .input-control {
+      width: 100%;
+      min-height: 38px;
+      padding: 7px 11px;
+      border-radius: var(--radius-control);
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--bg-card);
+      color: var(--label-primary);
+      font-size: 0.875rem;
+      transition: border-color 150ms ease, box-shadow 150ms ease;
+    }
+    .input-control:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+      outline: none;
+    }
+
+    .form-group-card {
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .session-editor-row {
+      display: grid;
+      grid-template-columns: 104px 104px 104px minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .session-editor-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .form-error {
+      padding: 9px 12px;
+      border-radius: var(--radius-control);
+      background-color: var(--fail-bg);
+      border: 0.5px solid var(--fail-border);
+      color: var(--fail-ink);
+      font-size: 0.8125rem;
+      font-weight: 600;
+    }
+    .form-error[hidden] { display: none; }
+
+    /* Import ArchersHub Dialog Specifics */
+    .scan-mode-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .privacy-note {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--label-secondary);
+    }
+    .privacy-note svg { color: var(--accent-ink); }
+
+    .scan-dropzone {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 8px;
+      padding: 24px 18px;
+      border-radius: var(--radius-card);
+      border: 1.5px dashed var(--separator-strong);
+      background-color: var(--bg-card);
+      cursor: pointer;
+      transition: border-color 160ms var(--ease-spring), background-color 160ms var(--ease-spring);
+    }
+    .scan-dropzone:hover,
+    .scan-dropzone[data-dragging="true"] {
+      border-color: var(--accent);
+      background-color: var(--accent-tint);
+    }
+    .scan-dropzone[hidden] { display: none; }
+
+    .scan-dropzone-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      background-color: var(--accent-tint);
+      border: 0.5px solid var(--accent-border);
+      color: var(--accent-ink);
+    }
+
+    .kbd-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 6px;
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--fill-tertiary);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--label-primary);
+    }
+
+    .scan-status-card {
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: var(--radius-control);
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .scan-status-card[hidden] { display: none; }
+
+    .scan-status-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .scan-thumb {
+      width: 64px;
+      height: 44px;
+      border-radius: 8px;
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--bg-control);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .scan-thumb img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .scan-progress-track {
+      height: 6px;
+      width: 100%;
+      border-radius: var(--radius-pill);
+      background-color: var(--fill-tertiary);
+      overflow: hidden;
+    }
+
+    .scan-progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent);
+      transition: width 180ms var(--ease-spring);
+    }
+
+    .scan-textarea {
+      width: 100%;
+      min-height: 130px;
+      padding: 10px 12px;
+      border-radius: var(--radius-control);
+      border: 0.5px solid var(--separator-strong);
+      background-color: var(--bg-card);
+      color: var(--label-primary);
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      line-height: 1.45;
+      resize: vertical;
+    }
+
+    .scan-review-card {
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    .scan-review-card[hidden] { display: none; }
+
+    .scan-review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 0.5px solid var(--separator);
+      background-color: var(--bg-card-subtle);
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .scan-review-list {
+      padding: 4px 14px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .scan-review-item {
+      display: grid;
+      grid-template-columns: 92px 66px 56px minmax(0, 1fr) auto auto;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 0.5px solid var(--separator);
+      font-size: 0.8rem;
+    }
+    .scan-review-item:last-child { border-bottom: none; }
+
+    .scan-review-sessions {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--label-secondary);
+      line-height: 1.35;
+    }
+
+    .scan-raw-details {
+      border-top: 0.5px solid var(--separator);
+      padding: 8px 14px 10px;
+      font-size: 0.75rem;
+      color: var(--label-secondary);
+    }
+    .scan-raw-pre {
+      margin: 8px 0 0;
+      padding: 8px 10px;
+      border-radius: 8px;
+      background-color: var(--bg-control);
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      white-space: pre-wrap;
+      max-height: 120px;
+      overflow-y: auto;
+    }
+
+    /* Export Preview Stage */
+    .export-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .export-stage {
+      padding: 16px;
+      border-radius: 14px;
+      background-color: #090c0a;
+      border: 0.5px solid var(--separator);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      overflow: auto;
+    }
+    html[data-theme="light"] .export-stage {
+      background-color: #e5e5ea;
+    }
+
+    #export-canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 460px;
+      width: auto;
+      height: auto;
+      border-radius: 10px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.36);
+    }
+
+    .ics-panel {
+      background-color: var(--bg-card);
+      border: 0.5px solid var(--separator);
+      border-radius: 14px;
+      padding: 10px 14px;
+    }
+    .ics-panel summary {
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      list-style: none;
+    }
+    .ics-panel summary::-webkit-details-marker { display: none; }
+    .ics-controls {
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* =========================================================================
+       Responsive Breakpoints
+       ========================================================================= */
+    @media (max-width: 1080px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .rail {
+        position: static;
+      }
+      .course-list {
+        max-height: none;
+      }
+    }
+
+    @media (max-width: 680px) {
+      .app-shell { padding: max(10px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom)); }
+      .topbar { border-radius: 20px; padding: 10px 12px; }
+      .brand p { display: none; }
+      .btn, .input-control, .seg-btn { min-height: 44px; }
+      .btn-icon-only { width: 44px; min-height: 44px; }
+      .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
+      .session-editor-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .scan-review-item {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .btn, .input-control, .seg-btn { min-height: 44px; }
+      .btn-icon-only { width: 44px; min-height: 44px; }
+    }
+
+    /* =========================================================================
+       Apple HIG Accessibility Overrides
+       ========================================================================= */
+    @media (prefers-contrast: more) {
+      :root, html[data-theme="dark"] {
+        --label-secondary: #f2f2f7;
+        --separator: rgba(255, 255, 255, 0.36);
+        --separator-strong: rgba(255, 255, 255, 0.56);
+        --glass-bg: #1c1c1e;
+        --glass-blur: none;
+      }
+      html[data-theme="light"] {
+        --label-secondary: #1c1c1e;
+        --separator: rgba(0, 0, 0, 0.35);
+        --separator-strong: rgba(0, 0, 0, 0.56);
+        --glass-bg: #ffffff;
+        --glass-blur: none;
+      }
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      :root, html[data-theme="dark"], html[data-theme="light"] {
+        --glass-bg: var(--glass-solid-fallback);
+        --glass-blur: none;
+      }
+      .hig-dialog::backdrop {
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* =========================================================================
+       Print / PDF Output
+       ========================================================================= */
+    .print-sheet { display: none; }
+
+    @page {
+      size: letter landscape;
+      margin: 0.4in;
+    }
+
+    @media print {
+      html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      body { background: #ffffff !important; background-image: none !important; color: #000000 !important; }
+      body.printing-export .app-shell,
+      body.printing-export .hig-dialog { display: none !important; }
+      body.printing-export .print-sheet {
+        display: block !important;
+        margin: 0;
+        padding: 0;
+      }
+      body.printing-export #print-sheet-img {
+        display: block;
+        width: 100%;
+        height: auto;
+        max-height: 98vh;
+        object-fit: contain;
+        margin: 0 auto;
+      }
+      .topbar, .rail, .board-controls, .notice-bar { display: none !important; }
+      .workspace { grid-template-columns: 1fr !important; }
+      .hig-card { border: none !important; box-shadow: none !important; }
+      .board-scroll { padding: 0 !important; overflow: visible !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Floating Liquid Glass Navigation Bar -->
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="17" rx="3"/>
+              <path d="M8 2v4"/>
+              <path d="M16 2v4"/>
+              <path d="M3 10h18"/>
+              <path d="M8 14h3"/>
+              <path d="M13 14h3"/>
+              <path d="M8 18h3"/>
+            </svg>
+          </div>
+          <div>
+            <h1>DLSU Class Schedule</h1>
+            <p>ArchersHub import, smart DLSU conflict check, and bento timetable export.</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="segmented" role="group" aria-label="App appearance mode">
+            <button type="button" class="seg-btn" data-theme-choice="dark" aria-pressed="true">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+              </svg>
+              <span>Dark</span>
+            </button>
+            <button type="button" class="seg-btn" data-theme-choice="light" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="12" r="4"/>
+                <path d="M12 2v2"/><path d="M12 20v2"/>
+                <path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/>
+                <path d="M2 12h2"/><path d="M20 12h2"/>
+                <path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>
+              </svg>
+              <span>Light</span>
+            </button>
+          </div>
+
+          <button type="button" id="open-import-btn" class="btn btn-primary-soft">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 7V5a2 2 0 0 1 2-2h2"/>
+              <path d="M17 3h2a2 2 0 0 1 2 2v2"/>
+              <path d="M21 17v2a2 2 0 0 1-2 2h-2"/>
+              <path d="M7 21H5a2 2 0 0 1-2-2v-2"/>
+              <path d="M7 12h10"/>
+              <path d="M9 8h6"/>
+              <path d="M9 16h4"/>
+            </svg>
+            <span>Import ArchersHub</span>
+          </button>
+
+          <button type="button" id="open-export-btn" class="btn btn-primary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            <span>Export Schedule</span>
+          </button>
+
+          <button type="button" id="copy-text-btn" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span id="copy-text-label">Copy text</span>
+          </button>
+
+          <button type="button" id="reset-btn" class="btn">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+              <path d="M3 3v5h5"/>
+            </svg>
+            <span>Reset</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <div id="notice-bar" class="notice-bar" hidden role="status" aria-live="polite">
+      <span id="notice-text"></span>
+      <div class="notice-actions">
+        <button type="button" id="undo-btn" class="btn btn-sm btn-primary-soft" hidden>Undo</button>
+        <button type="button" id="dismiss-notice-btn" class="btn btn-sm">Dismiss</button>
+      </div>
+    </div>
+
+    <main class="workspace">
+      <!-- Left Main Stage: Rounded-Bento Schedule Board -->
+      <section class="hig-card" aria-labelledby="board-heading">
+        <h2 id="board-heading" class="sr-only">Weekly Class Schedule Board</h2>
+
+        <div class="board-controls">
+          <div class="board-controls-left">
+            <div class="segmented" role="group" aria-label="Schedule board theme">
+              <button type="button" class="seg-btn" data-board-theme-choice="stone" aria-pressed="true">Stone Paper</button>
+              <button type="button" class="seg-btn" data-board-theme-choice="dark" aria-pressed="false">Dark OLED</button>
+              <button type="button" class="seg-btn" data-board-theme-choice="light" aria-pressed="false">Clean Light</button>
+            </div>
+
+            <div class="segmented" role="group" aria-label="Time format">
+              <button type="button" class="seg-btn" data-timefmt-choice="12h" aria-pressed="true">12h</button>
+              <button type="button" class="seg-btn" data-timefmt-choice="24h" aria-pressed="false">24h</button>
+            </div>
+
+            <button type="button" id="toggle-sat-btn" class="btn btn-sm" aria-pressed="false">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="3"/>
+                <path d="M16 2v4M8 2v4M3 10h18"/>
+              </svg>
+              <span>Sat</span>
+            </button>
+          </div>
+
+          <div class="board-controls-right">
+            <span id="board-conflict-chip" class="status-chip" data-state="ok">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              <span id="board-conflict-text">No conflicts</span>
+            </span>
+          </div>
+        </div>
+
+        <div class="board-scroll">
+          <div id="bento-board" class="bento-board" data-board-theme="stone">
+            <div class="bento-top-row">
+              <div class="bento-title-cell">
+                <div class="bento-title-text">CLASS SCHEDULE</div>
+              </div>
+              <div class="bento-meta-cell">
+                <label class="bento-field-label" for="board-name-input">NAME:</label>
+                <input id="board-name-input" type="text" class="bento-inline-input" placeholder="Your name" autocomplete="name">
+              </div>
+              <div class="bento-meta-cell">
+                <label class="bento-field-label" for="board-class-input">CLASS:</label>
+                <input id="board-class-input" type="text" class="bento-inline-input" placeholder="e.g. BSIT • Term 2">
+              </div>
+            </div>
+
+            <div id="bento-days-row" class="bento-days-row"></div>
+
+            <div class="bento-grid-wrap">
+              <div id="bento-grid-bg" class="bento-grid-bg"></div>
+              <div id="bento-events-layer" class="bento-events-layer"></div>
+            </div>
+
+            <div class="bento-notes-cell">
+              <label class="bento-field-label" for="board-notes-input">NOTES:</label>
+              <textarea id="board-notes-input" class="bento-notes-textarea" rows="2" placeholder="Add professors, Canvas reminders, or LASARE / SAS module dates..."></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Rail: Conflict Inspector + Enrolled Courses -->
+      <aside class="rail" aria-label="Schedule inspector and enrolled courses">
+        <!-- Card 1: Schedule Health & Conflicts -->
+        <section class="hig-card" aria-labelledby="inspector-heading">
+          <div class="card-header">
+            <div class="section-heading-row">
+              <span id="inspector-icon-tile" class="icon-tile" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </span>
+              <h2 id="inspector-heading">Conflict Check</h2>
+            </div>
+            <span id="inspector-pill" class="status-chip" data-state="ok">Clear</span>
+          </div>
+
+          <div class="stats-strip">
+            <div class="stat-cell">
+              <div id="stat-courses" class="stat-value">0</div>
+              <div class="stat-label">Courses</div>
+            </div>
+            <div class="stat-cell">
+              <div id="stat-units" class="stat-value">0</div>
+              <div class="stat-label">Acad Units</div>
+            </div>
+            <div class="stat-cell">
+              <div id="stat-sessions" class="stat-value">0 / 0</div>
+              <div class="stat-label">Room / Online</div>
+            </div>
+          </div>
+
+          <div id="inspector-body" class="inspector-body"></div>
+        </section>
+
+        <!-- Card 2: Enrolled Courses -->
+        <section class="hig-card" aria-labelledby="courses-heading">
+          <div class="card-header">
+            <div class="section-heading-row">
+              <span class="icon-tile" aria-hidden="true">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>
+                  <path d="M8 7h8"/>
+                  <path d="M8 11h6"/>
+                </svg>
+              </span>
+              <h2 id="courses-heading">Enrolled Courses</h2>
+            </div>
+            <button type="button" id="add-course-btn" class="btn btn-sm btn-primary-soft">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 5v14"/>
+                <path d="M5 12h14"/>
+              </svg>
+              <span>Add Class</span>
+            </button>
+          </div>
+
+          <div id="course-list" class="course-list"></div>
+
+          <div class="card-footer">
+            <button type="button" id="load-sample-btn" class="btn btn-sm">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3Z"/>
+              </svg>
+              <span>Load ArchersHub Sample</span>
+            </button>
+            <span id="course-footer-meta" class="mini-chip">0 sessions</span>
+          </div>
+        </section>
+      </aside>
+    </main>
+
+    <div id="live-announcer" class="sr-only" aria-live="polite"></div>
+  </div>
+
+  <!-- =========================================================================
+       Modal 1: Add / Edit Class Sheet
+       ========================================================================= -->
+  <dialog id="course-dialog" class="hig-dialog" aria-labelledby="course-dialog-title">
+    <div class="dialog-header">
+      <div class="section-heading-row">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12h14"/>
+          </svg>
+        </span>
+        <h2 id="course-dialog-title">Add Class</h2>
+      </div>
+      <button type="button" id="close-course-x" class="btn btn-icon-only" aria-label="Close dialog">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <form id="course-form" class="dialog-body" novalidate>
+      <div id="course-form-error" class="form-error" role="alert" hidden></div>
+
+      <div class="form-group-card">
+        <div class="form-grid-3">
+          <div class="field">
+            <label for="f-code">Course Code</label>
+            <input id="f-code" type="text" class="input-control" placeholder="e.g. CCAPDEV" required maxlength="14">
+          </div>
+          <div class="field">
+            <label for="f-section">Section</label>
+            <input id="f-section" type="text" class="input-control" placeholder="e.g. S07" maxlength="10">
+          </div>
+          <div class="field">
+            <label for="f-units">Units</label>
+            <input id="f-units" type="number" class="input-control" min="0" max="12" step="0.5" value="3">
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="f-title">Course Name (optional)</label>
+            <input id="f-title" type="text" class="input-control" placeholder="e.g. Web Application Development">
+          </div>
+          <div class="field">
+            <label for="f-type">Class Type</label>
+            <select id="f-type" class="input-control">
+              <option value="Lecture">Lecture</option>
+              <option value="Lecture and Laboratory">Lecture and Laboratory</option>
+              <option value="Seminar / Workshop">Seminar / Workshop</option>
+              <option value="Laboratory">Laboratory</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Class Color</label>
+          <div id="f-swatch-picker" class="swatch-picker-wrap is-modal"></div>
+        </div>
+
+        <label class="hig-switch-wrap">
+          <input id="f-flexible" type="checkbox" class="hig-switch">
+          <span><strong>Flexible / Non-blocking DLSU course</strong> (e.g. LASARE3, SAS3000, NSTP — overlaps render side-by-side without conflict alerts)</span>
+        </label>
+      </div>
+
+      <div class="form-group-card">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+          <strong style="font-size:0.875rem;">Meeting Sessions</strong>
+          <button type="button" id="add-session-row-btn" class="btn btn-sm btn-primary-soft">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span>Add Time Slot</span>
+          </button>
+        </div>
+        <div id="session-editor-list"></div>
+      </div>
+    </form>
+
+    <div class="dialog-footer">
+      <button type="button" id="delete-course-btn" class="btn btn-danger-soft spacer-end" hidden>Delete Class</button>
+      <button type="button" id="cancel-course-btn" class="btn">Cancel</button>
+      <button type="submit" form="course-form" id="save-course-btn" class="btn btn-primary">Save Class</button>
+    </div>
+  </dialog>
+
+  <!-- =========================================================================
+       Modal 2: Import ArchersHub (Screenshot OCR + Paste Text)
+       ========================================================================= -->
+  <dialog id="import-dialog" class="hig-dialog is-wide" aria-labelledby="import-dialog-title">
+    <div class="dialog-header">
+      <div class="section-heading-row">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/>
+            <path d="M7 12h10"/>
+          </svg>
+        </span>
+        <h2 id="import-dialog-title">Import from ArchersHub</h2>
+      </div>
+      <button type="button" id="close-import-x" class="btn btn-icon-only" aria-label="Close import dialog">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="scan-mode-bar">
+        <div class="segmented" role="group" aria-label="Import method">
+          <button type="button" class="seg-btn" data-import-mode="image" aria-pressed="true">Screenshot (OCR)</button>
+          <button type="button" class="seg-btn" data-import-mode="text" aria-pressed="false">Paste Text</button>
+        </div>
+        <span class="privacy-note">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="11" width="18" height="11" rx="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <span>100% local on this device</span>
+        </span>
+      </div>
+
+      <!-- Screenshot OCR Pane -->
+      <div id="import-image-pane">
+        <input id="import-file-input" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+        <div id="import-dropzone" class="scan-dropzone" tabindex="0" role="button" aria-label="Upload or paste ArchersHub Registered Courses screenshot">
+          <div class="scan-dropzone-icon" aria-hidden="true">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <circle cx="9" cy="9" r="2"/>
+              <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/>
+            </svg>
+          </div>
+          <div style="font-size:0.9375rem;font-weight:700;">Drop your ArchersHub Registered Courses screenshot</div>
+          <div style="font-size:0.8125rem;color:var(--label-secondary);max-width:46ch;">
+            Click to browse a PNG/JPG, or press <span class="kbd-chip">Ctrl+V</span> anywhere to paste a screenshot directly.
+          </div>
+        </div>
+
+        <div id="import-status-card" class="scan-status-card" hidden>
+          <div class="scan-status-top">
+            <div id="import-thumb" class="scan-thumb"></div>
+            <div style="min-width:0;flex:1;">
+              <div id="import-status-label" style="font-size:0.875rem;font-weight:600;">Reading screenshot...</div>
+              <div id="import-status-sub" style="font-size:0.75rem;color:var(--label-secondary);margin-top:2px;">Running local OCR</div>
+            </div>
+            <button type="button" id="import-change-img-btn" class="btn btn-sm">Choose Another</button>
+          </div>
+          <div id="import-progress-bar" class="scan-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="import-progress-fill" class="scan-progress-fill"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Copy-Paste Text Pane -->
+      <div id="import-text-pane" hidden style="display:flex;flex-direction:column;gap:10px;">
+        <label for="import-paste-textarea" style="font-size:0.8125rem;font-weight:600;color:var(--label-secondary);">
+          Copy the Registered Courses table directly from ArchersHub (or enter shorthand like <code>GEPCOMM S12 MW 09:15 AM - 10:45 AM A1104</code>):
+        </label>
+        <textarea id="import-paste-textarea" class="scan-textarea" placeholder="CCAPDEV	WEB APPLICATION DEVELOPMENT	Lecture and Laboratory	3	S07	[ FRIDAY - 02:30 PM - 04:00 PM - Room Name : G304B - ] | [ TUESDAY - 12:45 PM - 02:15 PM - Room Name : Online - ]"></textarea>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <button type="button" id="parse-pasted-text-btn" class="btn btn-sm btn-primary-soft">Parse Pasted Text</button>
+          <button type="button" id="fill-sample-paste-btn" class="btn btn-sm">Insert ArchersHub Sample</button>
+        </div>
+      </div>
+
+      <div id="import-error-box" class="form-error" role="alert" hidden></div>
+
+      <!-- Editable Draft Review Card -->
+      <div id="import-review-card" class="scan-review-card" hidden>
+        <div class="scan-review-head">
+          <span id="import-review-count">0 detected courses</span>
+          <span id="import-review-overlap-note" class="mini-chip"></span>
+        </div>
+        <div id="import-review-list" class="scan-review-list"></div>
+        <details id="import-raw-details" class="scan-raw-details" hidden>
+          <summary>View raw OCR text</summary>
+          <pre id="import-raw-pre" class="scan-raw-pre"></pre>
+        </details>
+      </div>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" id="close-import-btn" class="btn spacer-end">Cancel</button>
+      <button type="button" id="import-append-btn" class="btn btn-primary-soft" disabled>Add to Schedule</button>
+      <button type="button" id="import-replace-btn" class="btn btn-primary" disabled>Replace Schedule</button>
+    </div>
+  </dialog>
+
+  <!-- =========================================================================
+       Modal 3: Export & Print Schedule Sheet
+       ========================================================================= -->
+  <dialog id="export-dialog" class="hig-dialog is-wide" aria-labelledby="export-dialog-title">
+    <div class="dialog-header">
+      <div class="section-heading-row">
+        <span class="icon-tile" aria-hidden="true">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </span>
+        <h2 id="export-dialog-title">Export Schedule</h2>
+      </div>
+      <button type="button" id="close-export-x" class="btn btn-icon-only" aria-label="Close export dialog">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="dialog-body">
+      <div class="export-toolbar">
+        <div class="segmented" role="group" aria-label="Export layout orientation">
+          <button type="button" class="seg-btn" data-export-orient="landscape" aria-pressed="true">Landscape (16:10)</button>
+          <button type="button" class="seg-btn" data-export-orient="portrait" aria-pressed="false">Phone Wallpaper (9:16)</button>
+        </div>
+
+        <div class="segmented" role="group" aria-label="Export theme">
+          <button type="button" class="seg-btn" data-export-theme="stone" aria-pressed="true">Stone Paper</button>
+          <button type="button" class="seg-btn" data-export-theme="dark" aria-pressed="false">Dark OLED</button>
+          <button type="button" class="seg-btn" data-export-theme="light" aria-pressed="false">Clean Light</button>
+        </div>
+      </div>
+
+      <div class="export-stage">
+        <canvas id="export-canvas" aria-label="Schedule export preview"></canvas>
+      </div>
+
+      <details class="ics-panel">
+        <summary>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="18" rx="3"/>
+            <path d="M16 2v4M8 2v4M3 10h18"/>
+          </svg>
+          <span>Apple Calendar / Google Calendar (.ics) Export</span>
+        </summary>
+        <div class="ics-controls">
+          <div class="field" style="min-width:150px;">
+            <label for="ics-start-date">Term Start</label>
+            <input id="ics-start-date" type="date" class="input-control" value="2027-01-04">
+          </div>
+          <div class="field" style="min-width:150px;">
+            <label for="ics-end-date">Term End</label>
+            <input id="ics-end-date" type="date" class="input-control" value="2027-04-17">
+          </div>
+          <label class="hig-switch-wrap" style="padding-bottom:8px;">
+            <input id="ics-include-flex" type="checkbox" class="hig-switch" checked>
+            <span>Include LASARE / SAS seminars</span>
+          </label>
+          <button type="button" id="download-ics-btn" class="btn btn-sm btn-primary-soft">Download .ics</button>
+        </div>
+      </details>
+    </div>
+
+    <div class="dialog-footer">
+      <button type="button" id="close-export-btn" class="btn spacer-end">Close</button>
+      <button type="button" id="print-pdf-btn" class="btn">Print / PDF</button>
+      <button type="button" id="download-jpg-btn" class="btn btn-primary-soft">Download JPEG</button>
+      <button type="button" id="download-png-btn" class="btn btn-primary">Download PNG</button>
+    </div>
+  </dialog>
+
+  <div id="print-sheet" class="print-sheet" aria-hidden="true"></div>
+
+  <script src="./schedule-engine.js"></script>
+  <script>
+    (() => {
+      'use strict';
+
+      const engine = window.DLSUScheduleEngine;
+      if (!engine) {
+        console.error('DLSUScheduleEngine failed to load.');
+        return;
+      }
+
+      const STORAGE_KEY = 'dlsu-class-schedule:v1';
+      const THEME_KEY = 'dlsu-class-schedule:theme';
+
+      function getSafeStorage() {
+        try {
+          const testKey = '__dlsu_sched_test__';
+          window.localStorage.setItem(testKey, '1');
+          window.localStorage.removeItem(testKey);
+          return window.localStorage;
+        } catch {
+          return null;
+        }
+      }
+      const storage = getSafeStorage();
+
+      // Application State
+      let state = {
+        studentName: '',
+        classLabel: '',
+        notes: '',
+        boardTheme: 'stone',
+        use24h: false,
+        forceSaturday: false,
+        courses: [],
+      };
+      let undoSnapshot = null;
+      let activeSwatchPickerCourseId = null;
+      let editingCourseId = null;
+      let modalSessions = [];
+      let modalColorIndex = 0;
+      let modalCustomColor = '';
+
+      // Import Dialog State
+      let importDraftCourses = [];
+      let importThumbUrl = null;
+      let isScanning = false;
+      let tesseractLoadPromise = null;
+      let activeOcrConfig = null;
+
+      // Export Dialog State
+      let exportOrient = 'landscape';
+      let exportTheme = 'stone';
+
+      // DOM Elements
+      const liveAnnouncer = document.getElementById('live-announcer');
+      const noticeBar = document.getElementById('notice-bar');
+      const noticeText = document.getElementById('notice-text');
+      const undoBtn = document.getElementById('undo-btn');
+      const dismissNoticeBtn = document.getElementById('dismiss-notice-btn');
+
+      const themeButtons = document.querySelectorAll('[data-theme-choice]');
+      const boardThemeButtons = document.querySelectorAll('[data-board-theme-choice]');
+      const timeFmtButtons = document.querySelectorAll('[data-timefmt-choice]');
+      const toggleSatBtn = document.getElementById('toggle-sat-btn');
+
+      const bentoBoard = document.getElementById('bento-board');
+      const boardNameInput = document.getElementById('board-name-input');
+      const boardClassInput = document.getElementById('board-class-input');
+      const boardNotesInput = document.getElementById('board-notes-input');
+      const bentoDaysRow = document.getElementById('bento-days-row');
+      const bentoGridBg = document.getElementById('bento-grid-bg');
+      const bentoEventsLayer = document.getElementById('bento-events-layer');
+      const boardConflictChip = document.getElementById('board-conflict-chip');
+      const boardConflictText = document.getElementById('board-conflict-text');
+
+      const inspectorIconTile = document.getElementById('inspector-icon-tile');
+      const inspectorPill = document.getElementById('inspector-pill');
+      const inspectorBody = document.getElementById('inspector-body');
+      const statCourses = document.getElementById('stat-courses');
+      const statUnits = document.getElementById('stat-units');
+      const statSessions = document.getElementById('stat-sessions');
+      const courseList = document.getElementById('course-list');
+      const courseFooterMeta = document.getElementById('course-footer-meta');
+
+      // Course Dialog DOM
+      const courseDialog = document.getElementById('course-dialog');
+      const courseDialogTitle = document.getElementById('course-dialog-title');
+      const courseForm = document.getElementById('course-form');
+      const courseFormError = document.getElementById('course-form-error');
+      const fCode = document.getElementById('f-code');
+      const fSection = document.getElementById('f-section');
+      const fUnits = document.getElementById('f-units');
+      const fTitle = document.getElementById('f-title');
+      const fType = document.getElementById('f-type');
+      const fFlexible = document.getElementById('f-flexible');
+      const fSwatchPicker = document.getElementById('f-swatch-picker');
+      const sessionEditorList = document.getElementById('session-editor-list');
+      const deleteCourseBtn = document.getElementById('delete-course-btn');
+
+      // Import Dialog DOM
+      const importDialog = document.getElementById('import-dialog');
+      const importModeButtons = document.querySelectorAll('[data-import-mode]');
+      const importImagePane = document.getElementById('import-image-pane');
+      const importTextPane = document.getElementById('import-text-pane');
+      const importFileInput = document.getElementById('import-file-input');
+      const importDropzone = document.getElementById('import-dropzone');
+      const importStatusCard = document.getElementById('import-status-card');
+      const importThumb = document.getElementById('import-thumb');
+      const importStatusLabel = document.getElementById('import-status-label');
+      const importStatusSub = document.getElementById('import-status-sub');
+      const importProgressBar = document.getElementById('import-progress-bar');
+      const importProgressFill = document.getElementById('import-progress-fill');
+      const importPasteTextarea = document.getElementById('import-paste-textarea');
+      const importErrorBox = document.getElementById('import-error-box');
+      const importReviewCard = document.getElementById('import-review-card');
+      const importReviewCount = document.getElementById('import-review-count');
+      const importReviewOverlapNote = document.getElementById('import-review-overlap-note');
+      const importReviewList = document.getElementById('import-review-list');
+      const importRawDetails = document.getElementById('import-raw-details');
+      const importRawPre = document.getElementById('import-raw-pre');
+      const importAppendBtn = document.getElementById('import-append-btn');
+      const importReplaceBtn = document.getElementById('import-replace-btn');
+
+      // Export Dialog DOM
+      const exportDialog = document.getElementById('export-dialog');
+      const exportCanvas = document.getElementById('export-canvas');
+      const exportOrientButtons = document.querySelectorAll('[data-export-orient]');
+      const exportThemeButtons = document.querySelectorAll('[data-export-theme]');
+      const icsStartDate = document.getElementById('ics-start-date');
+      const icsEndDate = document.getElementById('ics-end-date');
+      const icsIncludeFlex = document.getElementById('ics-include-flex');
+      const printSheet = document.getElementById('print-sheet');
+
+      function announce(msg) {
+        liveAnnouncer.textContent = '';
+        window.requestAnimationFrame(() => {
+          liveAnnouncer.textContent = msg;
+        });
+      }
+
+      function showNotice(msg, allowUndo = false) {
+        noticeText.textContent = msg;
+        undoBtn.hidden = !allowUndo;
+        noticeBar.hidden = false;
+      }
+
+      function hideNotice() {
+        noticeBar.hidden = true;
+        undoBtn.hidden = true;
+      }
+
+      function persistState() {
+        if (!storage) return;
+        try {
+          storage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // Ignore quota or privacy errors.
+        }
+      }
+
+      function loadState() {
+        if (!storage) return;
+        try {
+          const raw = storage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (!parsed || typeof parsed !== 'object') return;
+          state = {
+            studentName: typeof parsed.studentName === 'string' ? parsed.studentName : '',
+            classLabel: typeof parsed.classLabel === 'string' ? parsed.classLabel : '',
+            notes: typeof parsed.notes === 'string' ? parsed.notes : '',
+            boardTheme: ['stone', 'dark', 'light'].includes(parsed.boardTheme) ? parsed.boardTheme : 'stone',
+            use24h: Boolean(parsed.use24h),
+            forceSaturday: Boolean(parsed.forceSaturday),
+            courses: Array.isArray(parsed.courses)
+              ? parsed.courses.map((c, idx) => engine.createCourse(c, idx))
+              : [],
+          };
+        } catch {
+          // Keep defaults if corrupt.
+        }
+      }
+
+      function applyAppTheme(theme, save = true) {
+        const next = theme === 'light' ? 'light' : 'dark';
+        document.documentElement.setAttribute('data-theme', next);
+        themeButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.themeChoice === next ? 'true' : 'false');
+        });
+        if (save && storage) {
+          try { storage.setItem(THEME_KEY, next); } catch {}
+        }
+      }
+
+      function initAppTheme() {
+        let saved = 'dark';
+        if (storage) {
+          try { saved = storage.getItem(THEME_KEY) || 'dark'; } catch {}
+        }
+        applyAppTheme(saved === 'light' ? 'light' : 'dark', false);
+      }
+
+      function svgIcon(pathMarkup, size = 14) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const svg = document.createElementNS(ns, 'svg');
+        svg.setAttribute('width', String(size));
+        svg.setAttribute('height', String(size));
+        svg.setAttribute('viewBox', '0 0 24 24');
+        svg.setAttribute('fill', 'none');
+        svg.setAttribute('stroke', 'currentColor');
+        svg.setAttribute('stroke-width', '2');
+        svg.setAttribute('stroke-linecap', 'round');
+        svg.setAttribute('stroke-linejoin', 'round');
+        svg.setAttribute('aria-hidden', 'true');
+        svg.innerHTML = pathMarkup;
+        return svg;
+      }
+
+      const ICONS = {
+        globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+        pin: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/>',
+        alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/>',
+        check: '<polyline points="20 6 9 17 4 12"/>',
+        info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/>',
+        edit: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>',
+        trash: '<path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>',
+        calendar: '<rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+      };
+
+      function minutesToTimeInputValue(min) {
+        const hh = String(Math.floor(min / 60) % 24).padStart(2, '0');
+        const mm = String(min % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      // =========================================================================
+      // Main Render Pipeline (Board + Inspector + Enrolled Courses)
+      // =========================================================================
+      function renderAll() {
+        const analysis = engine.analyzeSchedule(state.courses, { forceSaturday: state.forceSaturday });
+
+        // Sync inputs & board toggles
+        if (boardNameInput.value !== state.studentName) boardNameInput.value = state.studentName;
+        if (boardClassInput.value !== state.classLabel) boardClassInput.value = state.classLabel;
+        if (boardNotesInput.value !== state.notes) boardNotesInput.value = state.notes;
+
+        bentoBoard.dataset.boardTheme = state.boardTheme;
+        boardThemeButtons.forEach((btn) => {
+          btn.setAttribute('aria-pressed', btn.dataset.boardThemeChoice === state.boardTheme ? 'true' : 'false');
+        });
+        timeFmtButtons.forEach((btn) => {
+          const is24 = btn.dataset.timefmtChoice === '24h';
+          btn.setAttribute('aria-pressed', is24 === state.use24h ? 'true' : 'false');
+        });
+        const satActive = analysis.gridDays.includes('SAT');
+        toggleSatBtn.setAttribute('aria-pressed', satActive ? 'true' : 'false');
+        toggleSatBtn.classList.toggle('btn-primary-soft', satActive);
+
+        renderBoard(analysis);
+        renderInspector(analysis);
+        renderCourseList(analysis);
+      }
+
+      function renderBoard(analysis) {
+        const dayCount = analysis.gridDays.length;
+        bentoBoard.style.setProperty('--day-count', String(dayCount));
+
+        // Status chip
+        if (analysis.hardConflicts.length > 0) {
+          boardConflictChip.dataset.state = 'conflict';
+          boardConflictText.textContent = `${analysis.hardConflicts.length} ${analysis.hardConflicts.length === 1 ? 'conflict' : 'conflicts'}`;
+        } else if (analysis.flexibleOverlaps.length > 0) {
+          boardConflictChip.dataset.state = 'flexible';
+          boardConflictText.textContent = `0 conflicts • ${analysis.flexibleOverlaps.length} seminar overlap`;
+        } else {
+          boardConflictChip.dataset.state = 'ok';
+          boardConflictText.textContent = 'No conflicts';
+        }
+
+        // Day headers
+        const dayHeaderFrag = document.createDocumentFragment();
+        const timeHead = document.createElement('div');
+        timeHead.className = 'bento-day-head';
+        timeHead.textContent = 'TIME';
+        dayHeaderFrag.appendChild(timeHead);
+
+        analysis.gridDays.forEach((dayKey) => {
+          const el = document.createElement('div');
+          el.className = 'bento-day-head';
+          el.textContent = engine.DAY_BY_KEY[dayKey].label;
+          dayHeaderFrag.appendChild(el);
+        });
+        bentoDaysRow.replaceChildren(dayHeaderFrag);
+
+        // Background rounded hourly cells
+        const rowHeight = 72;
+        bentoBoard.style.setProperty('--hour-row-h', `${rowHeight}px`);
+        const bgFrag = document.createDocumentFragment();
+        for (let h = analysis.startHour; h < analysis.endHour; h += 1) {
+          const row = document.createElement('div');
+          row.className = 'bento-hour-row';
+
+          const timeCell = document.createElement('div');
+          timeCell.className = 'bento-time-cell';
+          timeCell.textContent = engine.formatMinutes(h * 60, state.use24h);
+          row.appendChild(timeCell);
+
+          for (let d = 0; d < dayCount; d += 1) {
+            const slot = document.createElement('div');
+            slot.className = 'bento-slot-cell';
+            row.appendChild(slot);
+          }
+          bgFrag.appendChild(row);
+        }
+        bentoGridBg.replaceChildren(bgFrag);
+
+        // Overlay course blocks with 15-min precision and side-by-side overlap lanes
+        const gridStartMin = analysis.startHour * 60;
+        const overlayFrag = document.createDocumentFragment();
+
+        analysis.gridDays.forEach((dayKey) => {
+          const col = document.createElement('div');
+          col.className = 'bento-day-col';
+
+          const daySessions = analysis.placedSessions.filter((s) => s.day === dayKey);
+          daySessions.forEach((item) => {
+            const topPx = ((item.startMin - gridStartMin) / 60) * rowHeight + 3;
+            const heightPx = Math.max(34, ((item.endMin - item.startMin) / 60) * rowHeight - 6);
+            const widthPct = 100 / item.laneCount;
+            const leftPct = item.laneIndex * widthPct;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'course-block';
+            if (item.isOnline) btn.classList.add('is-online');
+            if (item.hasHardConflict) btn.classList.add('is-conflict');
+            if (item.laneCount > 1 || (item.endMin - item.startMin) <= 60) btn.classList.add('is-compact');
+
+            btn.style.top = `${topPx}px`;
+            btn.style.height = `${heightPx}px`;
+            btn.style.left = `calc(${leftPct}% + 4px)`;
+            btn.style.width = `calc(${widthPct}% - 8px)`;
+            btn.style.setProperty('--block-bg', item.swatch.hex);
+            btn.style.setProperty('--block-ink', item.swatch.ink);
+            btn.style.setProperty('--block-ink-muted', item.swatch.inkMuted);
+            btn.style.setProperty('--block-pill', item.swatch.pillBg);
+            btn.style.setProperty('--block-border', item.swatch.border);
+
+            btn.setAttribute(
+              'aria-label',
+              `${item.code} ${item.section}, ${engine.DAY_BY_KEY[dayKey].label} ${engine.formatTimeRange(item.startMin, item.endMin, state.use24h)}, ${item.room}. Click to edit.`
+            );
+            btn.addEventListener('click', () => openCourseDialog(item.courseId));
+
+            const topLine = document.createElement('div');
+            topLine.className = 'block-top';
+
+            const codeEl = document.createElement('span');
+            codeEl.className = 'block-code';
+            codeEl.textContent = item.code;
+            topLine.appendChild(codeEl);
+
+            if (item.section) {
+              const secEl = document.createElement('span');
+              secEl.className = 'block-sec';
+              secEl.textContent = item.section;
+              topLine.appendChild(secEl);
+            }
+            btn.appendChild(topLine);
+
+            const timeEl = document.createElement('div');
+            timeEl.className = 'block-time';
+            timeEl.textContent = engine.formatTimeRange(item.startMin, item.endMin, state.use24h);
+            btn.appendChild(timeEl);
+
+            const badges = document.createElement('div');
+            badges.className = 'block-badges';
+
+            const roomPill = document.createElement('span');
+            roomPill.className = 'block-room-pill';
+            roomPill.appendChild(svgIcon(item.isOnline ? ICONS.globe : ICONS.pin, 10));
+            const roomTxt = document.createElement('span');
+            roomTxt.textContent = item.room;
+            roomPill.appendChild(roomTxt);
+            badges.appendChild(roomPill);
+
+            if (item.hasHardConflict) {
+              const flag = document.createElement('span');
+              flag.className = 'block-flag-pill is-conflict';
+              flag.appendChild(svgIcon(ICONS.alert, 10));
+              const t = document.createElement('span');
+              t.textContent = 'Conflict';
+              flag.appendChild(t);
+              badges.appendChild(flag);
+            } else if (item.flexible && item.hasFlexibleOverlap) {
+              const flag = document.createElement('span');
+              flag.className = 'block-flag-pill is-flexible';
+              flag.textContent = 'Seminar';
+              badges.appendChild(flag);
+            }
+
+            btn.appendChild(badges);
+            col.appendChild(btn);
+          });
+
+          overlayFrag.appendChild(col);
+        });
+
+        bentoEventsLayer.replaceChildren(overlayFrag);
+      }
+
+      function renderInspector(analysis) {
+        statCourses.textContent = String(analysis.stats.courseCount);
+        statUnits.textContent = String(analysis.stats.academicUnits);
+        statSessions.textContent = `${analysis.stats.onsiteSessions} / ${analysis.stats.onlineSessions}`;
+
+        const hasHard = analysis.hardConflicts.length > 0;
+        const hasFlex = analysis.flexibleOverlaps.length > 0;
+
+        inspectorIconTile.className = 'icon-tile' + (hasHard ? ' is-fail' : hasFlex ? ' is-warn' : '');
+        inspectorPill.dataset.state = hasHard ? 'conflict' : hasFlex ? 'flexible' : 'ok';
+        inspectorPill.textContent = hasHard
+          ? `${analysis.hardConflicts.length} Hard Conflict${analysis.hardConflicts.length === 1 ? '' : 's'}`
+          : hasFlex
+            ? `${analysis.flexibleOverlaps.length} Flexible Overlap${analysis.flexibleOverlaps.length === 1 ? '' : 's'}`
+            : 'Clear';
+
+        const frag = document.createDocumentFragment();
+
+        if (analysis.stats.courseCount === 0) {
+          const b = document.createElement('div');
+          b.className = 'overlap-banner';
+          b.appendChild(svgIcon(ICONS.info, 16));
+          const textWrap = document.createElement('div');
+          textWrap.innerHTML = '<strong>Ready for your classes</strong><span>Import an ArchersHub screenshot, paste your registered courses text, or add classes manually.</span>';
+          b.appendChild(textWrap);
+          frag.appendChild(b);
+          inspectorBody.replaceChildren(frag);
+          return;
+        }
+
+        if (hasHard) {
+          const alertBanner = document.createElement('div');
+          alertBanner.className = 'overlap-banner is-conflict';
+          alertBanner.setAttribute('role', 'alert');
+          alertBanner.appendChild(svgIcon(ICONS.alert, 16));
+          const w = document.createElement('div');
+          w.innerHTML = `<strong>${analysis.hardConflicts.length} blocking schedule conflict${analysis.hardConflicts.length === 1 ? '' : 's'}</strong><span>Two regular courses overlap. Edit a time slot or mark a seminar course as Flexible.</span>`;
+          alertBanner.appendChild(w);
+          frag.appendChild(alertBanner);
+
+          const ul = document.createElement('ul');
+          ul.className = 'overlap-list';
+          analysis.hardConflicts.forEach((c) => {
+            const li = document.createElement('li');
+            li.className = 'overlap-row is-conflict';
+            const left = document.createElement('div');
+            left.innerHTML = `<div class="overlap-row-title">${escapeHtml(c.a.code)} &amp; ${escapeHtml(c.b.code)}</div><div class="overlap-row-meta">${c.dayLabel} ${engine.formatTimeRange(c.overlapStartMin, c.overlapEndMin, state.use24h)}</div>`;
+            const fixBtn = document.createElement('button');
+            fixBtn.type = 'button';
+            fixBtn.className = 'btn btn-sm';
+            fixBtn.textContent = 'Edit';
+            fixBtn.addEventListener('click', () => openCourseDialog(c.b.courseId));
+            li.append(left, fixBtn);
+            ul.appendChild(li);
+          });
+          frag.appendChild(ul);
+        } else {
+          const okBanner = document.createElement('div');
+          okBanner.className = 'overlap-banner';
+          okBanner.appendChild(svgIcon(ICONS.check, 16));
+          const w = document.createElement('div');
+          w.innerHTML = '<strong>No blocking conflicts</strong><span>All academic sessions fit cleanly on your weekly timetable.</span>';
+          okBanner.appendChild(w);
+          frag.appendChild(okBanner);
+        }
+
+        if (hasFlex) {
+          const flexList = document.createElement('ul');
+          flexList.className = 'overlap-list';
+          analysis.flexibleOverlaps.forEach((o) => {
+            const li = document.createElement('li');
+            li.className = 'overlap-row';
+            const left = document.createElement('div');
+            left.innerHTML = `<div class="overlap-row-title">${escapeHtml(o.a.code)} &amp; ${escapeHtml(o.b.code)} <span class="mini-chip is-flex">Non-blocking</span></div><div class="overlap-row-meta">${o.dayLabel} ${engine.formatTimeRange(o.overlapStartMin, o.overlapEndMin, state.use24h)} — DLSU formation/seminar overlap, shown side-by-side.</div>`;
+            li.appendChild(left);
+            flexList.appendChild(li);
+          });
+          frag.appendChild(flexList);
+        }
+
+        inspectorBody.replaceChildren(frag);
+      }
+
+      function buildColorPickerElement({ colorIndex, customColor, isModal, onSelectPreset, onSelectCustom }) {
+        const wrap = document.createElement('div');
+        wrap.className = 'swatch-picker-wrap' + (isModal ? ' is-modal' : '');
+
+        const groups = [
+          { title: 'DLSU Greens', items: engine.DLSU_GREENS },
+          { title: 'More Colors', items: engine.MULTI_COLORS },
+        ];
+
+        groups.forEach((grp) => {
+          const section = document.createElement('div');
+          const lbl = document.createElement('div');
+          lbl.className = 'swatch-group-label';
+          lbl.textContent = grp.title;
+          const row = document.createElement('div');
+          row.className = 'swatch-picker-row';
+
+          grp.items.forEach((sw) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'swatch-dot';
+            dot.style.backgroundColor = sw.hex;
+            dot.title = `${sw.name} (${sw.hex})`;
+            dot.setAttribute('aria-label', `${sw.name} ${sw.hex}`);
+            dot.setAttribute('aria-pressed', !customColor && colorIndex === sw.index ? 'true' : 'false');
+            dot.addEventListener('click', () => onSelectPreset(sw.index));
+            row.appendChild(dot);
+          });
+
+          if (grp.title === 'More Colors') {
+            const customLbl = document.createElement('label');
+            customLbl.className = 'custom-color-label';
+            customLbl.title = 'Pick any custom color';
+            const colorInput = document.createElement('input');
+            colorInput.type = 'color';
+            colorInput.className = 'custom-color-input';
+            colorInput.value = customColor || engine.getSwatchForCourse({ colorIndex }).hex;
+            colorInput.setAttribute('aria-label', 'Pick custom color');
+            colorInput.addEventListener('input', () => onSelectCustom(colorInput.value));
+            const txt = document.createElement('span');
+            txt.textContent = customColor ? customColor.toUpperCase() : 'Custom';
+            customLbl.append(colorInput, txt);
+            row.appendChild(customLbl);
+          }
+
+          section.append(lbl, row);
+          wrap.appendChild(section);
+        });
+
+        return wrap;
+      }
+
+      function renderCourseList(analysis) {
+        courseFooterMeta.textContent = `${analysis.stats.sessionCount} ${analysis.stats.sessionCount === 1 ? 'session' : 'sessions'}`;
+
+        if (state.courses.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          const ico = document.createElement('div');
+          ico.className = 'empty-icon';
+          ico.appendChild(svgIcon(ICONS.calendar, 22));
+          const h3 = document.createElement('h3');
+          h3.textContent = 'No classes yet';
+          const p = document.createElement('p');
+          p.textContent = 'Upload an ArchersHub screenshot, paste copied text, or add your first class.';
+          const actions = document.createElement('div');
+          actions.className = 'empty-actions';
+
+          const impBtn = document.createElement('button');
+          impBtn.type = 'button';
+          impBtn.className = 'btn btn-sm btn-primary-soft';
+          impBtn.textContent = 'Import ArchersHub';
+          impBtn.addEventListener('click', () => openImportDialog('image'));
+
+          const addBtn = document.createElement('button');
+          addBtn.type = 'button';
+          addBtn.className = 'btn btn-sm';
+          addBtn.textContent = 'Add Manually';
+          addBtn.addEventListener('click', () => openCourseDialog(null));
+
+          actions.append(impBtn, addBtn);
+          empty.append(ico, h3, p, actions);
+          courseList.replaceChildren(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        state.courses.forEach((course) => {
+          const swatch = engine.getSwatchForCourse(course);
+          const item = document.createElement('div');
+          item.className = 'course-item';
+
+          const top = document.createElement('div');
+          top.className = 'course-item-top';
+
+          const swatchBtn = document.createElement('button');
+          swatchBtn.type = 'button';
+          swatchBtn.className = 'swatch-btn';
+          swatchBtn.style.backgroundColor = swatch.hex;
+          swatchBtn.title = `Change color (${swatch.name})`;
+          swatchBtn.setAttribute('aria-label', `Change color for ${course.code}`);
+          swatchBtn.addEventListener('click', () => {
+            activeSwatchPickerCourseId = activeSwatchPickerCourseId === course.id ? null : course.id;
+            renderCourseList(engine.analyzeSchedule(state.courses, { forceSaturday: state.forceSaturday }));
+          });
+
+          const info = document.createElement('div');
+          info.className = 'course-item-info';
+
+          const headline = document.createElement('div');
+          headline.className = 'course-item-headline';
+          const codeSpan = document.createElement('span');
+          codeSpan.className = 'course-item-code';
+          codeSpan.textContent = course.code;
+          headline.appendChild(codeSpan);
+
+          if (course.section) {
+            const secChip = document.createElement('span');
+            secChip.className = 'mini-chip';
+            secChip.textContent = course.section;
+            headline.appendChild(secChip);
+          }
+
+          const unitChip = document.createElement('span');
+          unitChip.className = 'mini-chip';
+          unitChip.textContent = `${course.units}u`;
+          headline.appendChild(unitChip);
+
+          if (course.flexible) {
+            const flexChip = document.createElement('span');
+            flexChip.className = 'mini-chip is-flex';
+            flexChip.textContent = 'Flexible';
+            headline.appendChild(flexChip);
+          }
+
+          info.appendChild(headline);
+
+          if (course.title) {
+            const titleEl = document.createElement('div');
+            titleEl.className = 'course-item-title';
+            titleEl.textContent = course.title;
+            info.appendChild(titleEl);
+          }
+
+          const actions = document.createElement('div');
+          actions.className = 'course-item-actions';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-icon-only';
+          editBtn.setAttribute('aria-label', `Edit ${course.code}`);
+          editBtn.appendChild(svgIcon(ICONS.edit, 14));
+          editBtn.addEventListener('click', () => openCourseDialog(course.id));
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn btn-icon-only';
+          rmBtn.setAttribute('aria-label', `Remove ${course.code}`);
+          rmBtn.appendChild(svgIcon(ICONS.trash, 14));
+          rmBtn.addEventListener('click', () => removeCourse(course.id));
+
+          actions.append(editBtn, rmBtn);
+          top.append(swatchBtn, info, actions);
+          item.appendChild(top);
+
+          // Inline Multi-Group Palette + Custom Color Picker
+          if (activeSwatchPickerCourseId === course.id) {
+            const picker = buildColorPickerElement({
+              colorIndex: course.colorIndex,
+              customColor: course.customColor,
+              isModal: false,
+              onSelectPreset: (idx) => {
+                course.colorIndex = idx;
+                course.customColor = '';
+                activeSwatchPickerCourseId = null;
+                persistState();
+                renderAll();
+              },
+              onSelectCustom: (hex) => {
+                course.customColor = hex.toUpperCase();
+                persistState();
+                renderAll();
+              },
+            });
+            item.appendChild(picker);
+          }
+
+          // Session chips
+          const sessWrap = document.createElement('div');
+          sessWrap.className = 'session-chips';
+          course.sessions.forEach((s) => {
+            const chip = document.createElement('span');
+            chip.className = 'session-chip' + (s.isOnline ? ' is-online' : '');
+            chip.appendChild(svgIcon(s.isOnline ? ICONS.globe : ICONS.pin, 11));
+            const txt = document.createElement('span');
+            txt.textContent = `${engine.DAY_BY_KEY[s.day].short} ${engine.formatTimeRange(s.startMin, s.endMin, state.use24h)} • ${s.room}`;
+            chip.appendChild(txt);
+            sessWrap.appendChild(chip);
+          });
+          item.appendChild(sessWrap);
+
+          // Flexible non-blocking toggle row
+          const foot = document.createElement('div');
+          foot.className = 'course-item-foot';
+          const swLabel = document.createElement('label');
+          swLabel.className = 'hig-switch-wrap';
+          const sw = document.createElement('input');
+          sw.type = 'checkbox';
+          sw.className = 'hig-switch';
+          sw.checked = Boolean(course.flexible);
+          sw.addEventListener('change', () => {
+            course.flexible = sw.checked;
+            persistState();
+            renderAll();
+            announce(`${course.code} marked as ${course.flexible ? 'flexible non-blocking' : 'regular class'}.`);
+          });
+          const swText = document.createElement('span');
+          swText.textContent = 'Non-blocking seminar / flexible';
+          swLabel.append(sw, swText);
+          foot.appendChild(swLabel);
+          item.appendChild(foot);
+
+          frag.appendChild(item);
+        });
+
+        courseList.replaceChildren(frag);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function removeCourse(courseId) {
+        const target = state.courses.find((c) => c.id === courseId);
+        if (!target) return;
+        undoSnapshot = JSON.parse(JSON.stringify(state.courses));
+        state.courses = state.courses.filter((c) => c.id !== courseId);
+        persistState();
+        renderAll();
+        showNotice(`Removed ${target.code}.`, true);
+        announce(`Removed ${target.code}.`);
+      }
+
+      // =========================================================================
+      // Modal 1: Add / Edit Class Dialog
+      // =========================================================================
+      function renderModalSwatches() {
+        const picker = buildColorPickerElement({
+          colorIndex: modalColorIndex,
+          customColor: modalCustomColor,
+          isModal: true,
+          onSelectPreset: (idx) => {
+            modalColorIndex = idx;
+            modalCustomColor = '';
+            renderModalSwatches();
+          },
+          onSelectCustom: (hex) => {
+            modalCustomColor = hex.toUpperCase();
+            renderModalSwatches();
+          },
+        });
+        fSwatchPicker.replaceChildren(...picker.childNodes);
+      }
+
+      function renderSessionEditorRows() {
+        const frag = document.createDocumentFragment();
+        modalSessions.forEach((sess, idx) => {
+          const row = document.createElement('div');
+          row.className = 'session-editor-row';
+
+          const daySel = document.createElement('select');
+          daySel.className = 'input-control';
+          daySel.setAttribute('aria-label', `Session ${idx + 1} day`);
+          engine.DAYS.forEach((d) => {
+            const opt = document.createElement('option');
+            opt.value = d.key;
+            opt.textContent = d.short;
+            daySel.appendChild(opt);
+          });
+          daySel.value = sess.day;
+          daySel.addEventListener('change', () => { sess.day = daySel.value; });
+
+          const startIn = document.createElement('input');
+          startIn.type = 'time';
+          startIn.className = 'input-control';
+          startIn.value = minutesToTimeInputValue(sess.startMin);
+          startIn.setAttribute('aria-label', `Session ${idx + 1} start time`);
+          startIn.addEventListener('input', () => {
+            const m = engine.parseTimeToMinutes(startIn.value);
+            if (m !== null) sess.startMin = m;
+          });
+
+          const endIn = document.createElement('input');
+          endIn.type = 'time';
+          endIn.className = 'input-control';
+          endIn.value = minutesToTimeInputValue(sess.endMin);
+          endIn.setAttribute('aria-label', `Session ${idx + 1} end time`);
+          endIn.addEventListener('input', () => {
+            const m = engine.parseTimeToMinutes(endIn.value);
+            if (m !== null) sess.endMin = m;
+          });
+
+          const roomIn = document.createElement('input');
+          roomIn.type = 'text';
+          roomIn.className = 'input-control';
+          roomIn.placeholder = 'Room (e.g. G304B)';
+          roomIn.value = sess.isOnline ? 'Online' : sess.room;
+          roomIn.disabled = sess.isOnline;
+          roomIn.setAttribute('aria-label', `Session ${idx + 1} room`);
+          roomIn.addEventListener('input', () => {
+            sess.room = roomIn.value;
+          });
+
+          const onlineLbl = document.createElement('label');
+          onlineLbl.className = 'hig-switch-wrap';
+          const onlineCb = document.createElement('input');
+          onlineCb.type = 'checkbox';
+          onlineCb.className = 'hig-switch';
+          onlineCb.checked = sess.isOnline;
+          onlineCb.addEventListener('change', () => {
+            sess.isOnline = onlineCb.checked;
+            roomIn.disabled = sess.isOnline;
+            if (sess.isOnline) {
+              sess.prevRoom = roomIn.value && roomIn.value !== 'Online' ? roomIn.value : (sess.prevRoom || '');
+              sess.room = 'Online';
+              roomIn.value = 'Online';
+            } else {
+              sess.room = sess.prevRoom || '';
+              roomIn.value = sess.room;
+            }
+          });
+          const onlineTxt = document.createElement('span');
+          onlineTxt.textContent = 'Online';
+          onlineLbl.append(onlineCb, onlineTxt);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-icon-only';
+          delBtn.setAttribute('aria-label', `Remove time slot ${idx + 1}`);
+          delBtn.disabled = modalSessions.length <= 1;
+          delBtn.appendChild(svgIcon(ICONS.trash, 14));
+          delBtn.addEventListener('click', () => {
+            if (modalSessions.length <= 1) return;
+            modalSessions.splice(idx, 1);
+            renderSessionEditorRows();
+          });
+
+          row.append(daySel, startIn, endIn, roomIn, onlineLbl, delBtn);
+          frag.appendChild(row);
+        });
+        sessionEditorList.replaceChildren(frag);
+      }
+
+      function openCourseDialog(courseId) {
+        courseFormError.hidden = true;
+        editingCourseId = courseId;
+        const existing = courseId ? state.courses.find((c) => c.id === courseId) : null;
+
+        if (existing) {
+          courseDialogTitle.textContent = `Edit ${existing.code}`;
+          fCode.value = existing.code;
+          fSection.value = existing.section;
+          fUnits.value = String(existing.units);
+          fTitle.value = existing.title;
+          fType.value = existing.type || 'Lecture';
+          fFlexible.checked = Boolean(existing.flexible);
+          modalColorIndex = existing.colorIndex;
+          modalCustomColor = existing.customColor || '';
+          modalSessions = existing.sessions.map((s) => ({ ...s }));
+          deleteCourseBtn.hidden = false;
+        } else {
+          courseDialogTitle.textContent = 'Add Class';
+          fCode.value = '';
+          fSection.value = '';
+          fUnits.value = '3';
+          fTitle.value = '';
+          fType.value = 'Lecture';
+          fFlexible.checked = false;
+          const order = engine.DEFAULT_COLOR_ORDER;
+          modalColorIndex = order[state.courses.length % order.length];
+          modalCustomColor = '';
+          modalSessions = [
+            engine.createSession({ day: 'MON', startMin: 9 * 60 + 15, endMin: 10 * 60 + 45, room: 'G204', isOnline: false }),
+          ];
+          deleteCourseBtn.hidden = true;
+        }
+
+        renderModalSwatches();
+        renderSessionEditorRows();
+        if (typeof courseDialog.showModal === 'function') courseDialog.showModal();
+        else courseDialog.setAttribute('open', '');
+        fCode.focus();
+      }
+
+      function closeCourseDialog() {
+        if (typeof courseDialog.close === 'function') courseDialog.close();
+        else courseDialog.removeAttribute('open');
+      }
+
+      // Auto-suggest Flexible when typing LASARE / SAS / NSTP or 0-unit Seminar in Add mode
+      function maybeAutoFlagFlexible() {
+        if (editingCourseId) return;
+        fFlexible.checked = engine.isDefaultFlexibleCourse({
+          code: fCode.value,
+          units: Number(fUnits.value),
+          type: fType.value,
+        });
+      }
+      fCode.addEventListener('input', maybeAutoFlagFlexible);
+      fUnits.addEventListener('input', maybeAutoFlagFlexible);
+      fType.addEventListener('change', maybeAutoFlagFlexible);
+
+      courseForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        courseFormError.hidden = true;
+
+        const code = fCode.value.trim().toUpperCase();
+        if (!code) {
+          courseFormError.textContent = 'Enter a course code (for example, CCAPDEV or LASARE3).';
+          courseFormError.hidden = false;
+          fCode.focus();
+          return;
+        }
+
+        for (let i = 0; i < modalSessions.length; i += 1) {
+          const s = modalSessions[i];
+          if (s.endMin <= s.startMin) {
+            courseFormError.textContent = `Time slot ${i + 1} must end after its start time.`;
+            courseFormError.hidden = false;
+            return;
+          }
+        }
+
+        const nextCourse = engine.createCourse({
+          id: editingCourseId || undefined,
+          code,
+          section: fSection.value,
+          units: fUnits.value === '' ? 0 : Number(fUnits.value),
+          title: fTitle.value.trim(),
+          type: fType.value,
+          colorIndex: modalColorIndex,
+          customColor: modalCustomColor,
+          flexible: fFlexible.checked,
+          sessions: modalSessions,
+        });
+
+        if (editingCourseId) {
+          const idx = state.courses.findIndex((c) => c.id === editingCourseId);
+          if (idx !== -1) state.courses[idx] = nextCourse;
+        } else {
+          state.courses.push(nextCourse);
+        }
+
+        persistState();
+        renderAll();
+        closeCourseDialog();
+        announce(`Saved ${nextCourse.code}.`);
+      });
+
+      document.getElementById('add-session-row-btn').addEventListener('click', () => {
+        const last = modalSessions[modalSessions.length - 1];
+        const nextDayMap = { MON: 'THU', TUE: 'FRI', WED: 'FRI', THU: 'MON', FRI: 'TUE', SAT: 'MON' };
+        modalSessions.push(engine.createSession({
+          day: last ? (nextDayMap[last.day] || 'THU') : 'THU',
+          startMin: last ? last.startMin : 555,
+          endMin: last ? last.endMin : 645,
+          room: last ? last.room : 'Online',
+          isOnline: last ? last.isOnline : false,
+        }));
+        renderSessionEditorRows();
+      });
+
+      deleteCourseBtn.addEventListener('click', () => {
+        if (!editingCourseId) return;
+        const id = editingCourseId;
+        closeCourseDialog();
+        removeCourse(id);
+      });
+
+      document.getElementById('cancel-course-btn').addEventListener('click', closeCourseDialog);
+      document.getElementById('close-course-x').addEventListener('click', closeCourseDialog);
+
+      // =========================================================================
+      // Modal 2: Import ArchersHub (Windows Native OCR + Tesseract Fallback + Paste)
+      // =========================================================================
+      function setImportMode(mode) {
+        const isText = mode === 'text';
+        importModeButtons.forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.importMode === (isText ? 'text' : 'image') ? 'true' : 'false');
+        });
+        importImagePane.hidden = isText;
+        importTextPane.hidden = !isText;
+        importTextPane.style.display = isText ? 'flex' : 'none';
+        if (isText) importPasteTextarea.focus();
+      }
+
+      function showImportError(msg) {
+        importErrorBox.textContent = msg;
+        importErrorBox.hidden = false;
+      }
+
+      function clearImportError() {
+        importErrorBox.textContent = '';
+        importErrorBox.hidden = true;
+      }
+
+      function updateImportProgress(pct, label, sub) {
+        const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+        importProgressFill.style.width = `${clamped}%`;
+        importProgressBar.setAttribute('aria-valuenow', String(clamped));
+        if (label) importStatusLabel.textContent = label;
+        if (sub !== undefined) importStatusSub.textContent = sub;
+      }
+
+      function openImportDialog(mode = 'image') {
+        clearImportError();
+        setImportMode(mode);
+        if (typeof importDialog.showModal === 'function') importDialog.showModal();
+        else importDialog.setAttribute('open', '');
+      }
+
+      function closeImportDialog() {
+        if (typeof importDialog.close === 'function') importDialog.close();
+        else importDialog.removeAttribute('open');
+      }
+
+      function renderImportReview(rawText = '') {
+        importReviewList.replaceChildren();
+        const count = importDraftCourses.length;
+        importReviewCount.textContent = `${count} detected ${count === 1 ? 'course' : 'courses'}`;
+        importAppendBtn.disabled = count === 0;
+        importReplaceBtn.disabled = count === 0;
+        importReviewCard.hidden = false;
+
+        const previewAnalysis = engine.analyzeSchedule(importDraftCourses);
+        if (previewAnalysis.hardConflicts.length > 0) {
+          importReviewOverlapNote.textContent = `${previewAnalysis.hardConflicts.length} hard conflict`;
+          importReviewOverlapNote.className = 'mini-chip';
+          importReviewOverlapNote.style.color = 'var(--fail-ink)';
+        } else if (previewAnalysis.flexibleOverlaps.length > 0) {
+          importReviewOverlapNote.textContent = `${previewAnalysis.flexibleOverlaps.length} non-blocking seminar overlap`;
+          importReviewOverlapNote.className = 'mini-chip is-flex';
+          importReviewOverlapNote.style.color = '';
+        } else {
+          importReviewOverlapNote.textContent = `${previewAnalysis.stats.academicUnits} acad units • 0 conflicts`;
+          importReviewOverlapNote.className = 'mini-chip';
+          importReviewOverlapNote.style.color = '';
+        }
+
+        if (rawText && rawText.trim()) {
+          importRawPre.textContent = rawText.trim();
+          importRawDetails.hidden = false;
+        } else {
+          importRawDetails.hidden = true;
+        }
+
+        if (count === 0) {
+          const empty = document.createElement('p');
+          empty.style.cssText = 'padding:12px 0;font-size:0.82rem;color:var(--label-secondary);margin:0;';
+          empty.textContent = 'No DLSU courses were detected. Try cropping closer to the Registered Courses table or use Paste Text.';
+          importReviewList.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        importDraftCourses.forEach((draft, idx) => {
+          const row = document.createElement('div');
+          row.className = 'scan-review-item';
+
+          const codeIn = document.createElement('input');
+          codeIn.type = 'text';
+          codeIn.className = 'input-control';
+          codeIn.style.minHeight = '34px';
+          codeIn.value = draft.code;
+          codeIn.setAttribute('aria-label', `Detected course ${idx + 1} code`);
+          codeIn.addEventListener('input', () => { draft.code = codeIn.value.toUpperCase(); });
+
+          const secIn = document.createElement('input');
+          secIn.type = 'text';
+          secIn.className = 'input-control';
+          secIn.style.minHeight = '34px';
+          secIn.placeholder = 'Sec';
+          secIn.value = draft.section;
+          secIn.setAttribute('aria-label', `Detected course ${idx + 1} section`);
+          secIn.addEventListener('input', () => { draft.section = secIn.value.toUpperCase(); });
+
+          const uIn = document.createElement('input');
+          uIn.type = 'number';
+          uIn.min = '0';
+          uIn.max = '12';
+          uIn.step = '0.5';
+          uIn.className = 'input-control';
+          uIn.style.minHeight = '34px';
+          uIn.value = String(draft.units);
+          uIn.setAttribute('aria-label', `Detected course ${idx + 1} units`);
+          uIn.addEventListener('input', () => { draft.units = Number(uIn.value) || 0; });
+
+          const sessCol = document.createElement('div');
+          sessCol.className = 'scan-review-sessions';
+          sessCol.textContent = draft.sessions
+            .map((s) => `${engine.DAY_BY_KEY[s.day].short} ${engine.formatTimeRange(s.startMin, s.endMin, state.use24h)} (${s.room})`)
+            .join(' • ');
+
+          const flexLbl = document.createElement('label');
+          flexLbl.className = 'hig-switch-wrap';
+          flexLbl.title = 'Non-blocking seminar / flexible';
+          const flexCb = document.createElement('input');
+          flexCb.type = 'checkbox';
+          flexCb.className = 'hig-switch';
+          flexCb.checked = Boolean(draft.flexible);
+          flexCb.addEventListener('change', () => {
+            draft.flexible = flexCb.checked;
+            renderImportReview(importRawPre.textContent);
+          });
+          const flexTxt = document.createElement('span');
+          flexTxt.textContent = 'Flex';
+          flexLbl.append(flexCb, flexTxt);
+
+          const rmBtn = document.createElement('button');
+          rmBtn.type = 'button';
+          rmBtn.className = 'btn btn-icon-only';
+          rmBtn.setAttribute('aria-label', `Remove detected course ${idx + 1}`);
+          rmBtn.appendChild(svgIcon(ICONS.trash, 14));
+          rmBtn.addEventListener('click', () => {
+            importDraftCourses.splice(idx, 1);
+            renderImportReview(importRawPre.textContent);
+          });
+
+          row.append(codeIn, secIn, uIn, sessCol, flexLbl, rmBtn);
+          frag.appendChild(row);
+        });
+        importReviewList.replaceChildren(frag);
+      }
+
+      // 2x upscale preprocessing makes small 11px ArchersHub table numerals (04:00, G304B, S07) razor sharp for both WinRT OCR & Tesseract
+      async function upscaleScreenshotToBlob(file) {
+        const imgUrl = URL.createObjectURL(file);
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const el = new Image();
+            el.onload = () => resolve(el);
+            el.onerror = () => reject(new Error('Could not decode image file.'));
+            el.src = imgUrl;
+          });
+
+          const scale = img.naturalWidth <= 2000 ? 2 : Math.min(2, 3800 / Math.max(1, img.naturalWidth));
+          const width = Math.min(3800, Math.max(1, Math.round(img.naturalWidth * scale)));
+          const height = Math.min(4800, Math.max(1, Math.round(img.naturalHeight * scale)));
+
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d', { willReadFrequently: true });
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+          return { canvas, blob: blob || file };
+        } finally {
+          URL.revokeObjectURL(imgUrl);
+        }
+      }
+
+      async function tryWindowsNativeOcr(blob) {
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return null;
+        const host = window.location.hostname;
+        if (host !== '127.0.0.1' && host !== 'localhost') return null;
+        try {
+          const buf = await blob.arrayBuffer();
+          const res = await fetch('/api/ocr', {
+            method: 'POST',
+            headers: { 'Content-Type': 'image/png' },
+            body: buf,
+          });
+          if (!res.ok) return null;
+          const data = await res.json();
+          if (data && (Array.isArray(data.words) || typeof data.text === 'string')) return data;
+          return null;
+        } catch {
+          return null;
+        }
+      }
+
+      function getLocalOcrConfig() {
+        if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return null;
+        const base = new URL('./vendor/ocr/', window.location.href).href.replace(/\/$/, '');
+        return {
+          offline: true,
+          script: `${base}/tesseract.min.js`,
+          workerPath: `${base}/worker.min.js`,
+          corePath: base,
+          langPath: base,
+        };
+      }
+
+      function loadScriptUrl(url) {
+        return new Promise((resolve, reject) => {
+          const s = document.createElement('script');
+          s.src = url;
+          s.async = true;
+          s.onload = () => resolve();
+          s.onerror = () => { s.remove(); reject(new Error(`Failed to load ${url}`)); };
+          document.head.appendChild(s);
+        });
+      }
+
+      function loadLocalTesseract() {
+        if (window.Tesseract && activeOcrConfig) {
+          return Promise.resolve({ Tesseract: window.Tesseract, config: activeOcrConfig });
+        }
+        if (tesseractLoadPromise) return tesseractLoadPromise;
+        tesseractLoadPromise = (async () => {
+          const localCfg = getLocalOcrConfig();
+          if (!localCfg) {
+            throw new Error('Launch via Open Schedule Generator.cmd for 100% offline screenshot OCR, or use the Paste Text tab.');
+          }
+          await loadScriptUrl(localCfg.script);
+          if (window.Tesseract && typeof window.Tesseract.createWorker === 'function') {
+            activeOcrConfig = localCfg;
+            return { Tesseract: window.Tesseract, config: localCfg };
+          }
+          throw new Error('Local OCR engine unavailable. Use the Paste Text tab instead.');
+        })();
+        return tesseractLoadPromise;
+      }
+
+      async function handleScreenshotFile(file) {
+        if (!file || !file.type || !file.type.startsWith('image/')) {
+          showImportError('Please select a valid PNG, JPG, or WebP screenshot.');
+          return;
+        }
+        if (isScanning) return;
+        isScanning = true;
+        clearImportError();
+        setImportMode('image');
+
+        if (importThumbUrl) URL.revokeObjectURL(importThumbUrl);
+        importThumbUrl = URL.createObjectURL(file);
+        const img = document.createElement('img');
+        img.src = importThumbUrl;
+        img.alt = 'Uploaded ArchersHub screenshot preview';
+        importThumb.replaceChildren(img);
+
+        importDropzone.hidden = true;
+        importStatusCard.hidden = false;
+        importReviewCard.hidden = true;
+        updateImportProgress(15, 'Enhancing screenshot resolution...', 'Upscaling 2x for crisp ArchersHub text');
+
+        try {
+          const { canvas, blob } = await upscaleScreenshotToBlob(file);
+          updateImportProgress(38, 'Scanning with Windows Native OCR...', '100% local & offline');
+
+          let ocrResult = await tryWindowsNativeOcr(blob);
+          let engineLabel = 'Windows Native OCR';
+
+          if (!ocrResult) {
+            updateImportProgress(52, 'Loading bundled offline Tesseract OCR...', 'Fallback engine');
+            const { Tesseract, config } = await loadLocalTesseract();
+            const worker = await Tesseract.createWorker('eng', 1, {
+              workerPath: config.workerPath,
+              corePath: config.corePath,
+              langPath: config.langPath,
+              logger: (m) => {
+                if (m && typeof m.progress === 'number') {
+                  updateImportProgress(55 + m.progress * 40, 'Recognizing text...', m.status || '');
+                }
+              },
+            });
+            try {
+              const res = await worker.recognize(canvas);
+              const words = (res?.data?.words || []).map((w) => ({
+                text: w.text,
+                bbox: w.bbox,
+              }));
+              ocrResult = { text: res?.data?.text || '', words };
+              engineLabel = 'Offline Tesseract OCR';
+            } finally {
+              await worker.terminate();
+            }
+          }
+
+          updateImportProgress(92, 'Parsing DLSU courses & meeting slots...', engineLabel);
+          const courses = engine.parseArchersHubOcrWords(ocrResult.words, ocrResult.text);
+          importDraftCourses = courses;
+
+          updateImportProgress(
+            100,
+            courses.length ? `Found ${courses.length} ${courses.length === 1 ? 'course' : 'courses'}` : 'No courses detected',
+            `${engineLabel} • Review below before importing`
+          );
+          renderImportReview(ocrResult.text || '');
+        } catch (err) {
+          showImportError(err?.message || 'Could not scan screenshot. Try the Paste Text tab.');
+          importDropzone.hidden = false;
+        } finally {
+          isScanning = false;
+        }
+      }
+
+      importModeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => setImportMode(btn.dataset.importMode));
+      });
+
+      importDropzone.addEventListener('click', () => importFileInput.click());
+      importDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          importFileInput.click();
+        }
+      });
+      importFileInput.addEventListener('change', () => {
+        if (importFileInput.files && importFileInput.files[0]) {
+          handleScreenshotFile(importFileInput.files[0]);
+          importFileInput.value = '';
+        }
+      });
+      importDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        importDropzone.dataset.dragging = 'true';
+      });
+      importDropzone.addEventListener('dragleave', () => {
+        delete importDropzone.dataset.dragging;
+      });
+      importDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        delete importDropzone.dataset.dragging;
+        const file = e.dataTransfer?.files?.[0];
+        if (file) handleScreenshotFile(file);
+      });
+
+      document.getElementById('import-change-img-btn').addEventListener('click', () => {
+        importDropzone.hidden = false;
+        importStatusCard.hidden = true;
+        importFileInput.click();
+      });
+
+      // Clipboard Ctrl+V screenshot paste anywhere while Import dialog is open (or on main page!)
+      window.addEventListener('paste', (e) => {
+        const items = e.clipboardData?.items;
+        if (!items) return;
+        for (let i = 0; i < items.length; i += 1) {
+          if (items[i].type && items[i].type.startsWith('image/')) {
+            const file = items[i].getAsFile();
+            if (file) {
+              e.preventDefault();
+              if (!importDialog.open) openImportDialog('image');
+              handleScreenshotFile(file);
+              return;
+            }
+          }
+        }
+      });
+
+      document.getElementById('parse-pasted-text-btn').addEventListener('click', () => {
+        clearImportError();
+        const raw = importPasteTextarea.value;
+        if (!raw.trim()) {
+          showImportError('Paste copied text from ArchersHub first.');
+          return;
+        }
+        const parsed = engine.parseArchersHubText(raw);
+        importDraftCourses = parsed;
+        renderImportReview('');
+        if (parsed.length === 0) {
+          showImportError('Could not recognize any course schedules. Copy the full Registered Courses rows from ArchersHub.');
+        }
+      });
+
+      document.getElementById('fill-sample-paste-btn').addEventListener('click', () => {
+        importPasteTextarea.value = engine.SAMPLE_ARCHERSHUB_TEXT;
+        clearImportError();
+        importDraftCourses = engine.parseArchersHubText(engine.SAMPLE_ARCHERSHUB_TEXT);
+        renderImportReview('');
+      });
+
+      function commitImport(replace) {
+        if (!importDraftCourses.length) return;
+        undoSnapshot = JSON.parse(JSON.stringify(state.courses));
+        const order = engine.DEFAULT_COLOR_ORDER;
+        const startIdx = replace ? 0 : state.courses.length;
+        const normalized = importDraftCourses.map((c, idx) =>
+          engine.createCourse({
+            ...c,
+            colorIndex: order[(startIdx + idx) % order.length],
+            customColor: '',
+          }, startIdx + idx)
+        );
+        state.courses = replace ? normalized : [...state.courses, ...normalized];
+        persistState();
+        renderAll();
+        closeImportDialog();
+        showNotice(`${replace ? 'Imported' : 'Added'} ${normalized.length} courses from ArchersHub.`, true);
+        announce(`Imported ${normalized.length} courses.`);
+      }
+
+      importReplaceBtn.addEventListener('click', () => commitImport(true));
+      importAppendBtn.addEventListener('click', () => commitImport(false));
+      document.getElementById('close-import-btn').addEventListener('click', closeImportDialog);
+      document.getElementById('close-import-x').addEventListener('click', closeImportDialog);
+
+      // =========================================================================
+      // Modal 3: High-Res Rounded-Bento Canvas Exporter (Landscape + Portrait + PDF + .ics)
+      // =========================================================================
+      const EXPORT_THEMES = {
+        stone: {
+          bg: '#E4E4DF',
+          cell: '#E4E4DF',
+          border: '#232320',
+          ink: '#1D1D1B',
+          muted: '#52524C',
+        },
+        dark: {
+          bg: '#0E1210',
+          cell: '#161B18',
+          border: 'rgba(255,255,255,0.24)',
+          ink: '#F4F7F3',
+          muted: 'rgba(235,245,236,0.68)',
+        },
+        light: {
+          bg: '#FFFFFF',
+          cell: '#FFFFFF',
+          border: '#2C2C2E',
+          ink: '#111111',
+          muted: '#55555A',
+        },
+      };
+
+      function truncateCanvasText(ctx, text, maxW) {
+        const s = String(text || '');
+        if (ctx.measureText(s).width <= maxW) return s;
+        let lo = 0;
+        let hi = s.length;
+        while (lo < hi) {
+          const mid = Math.ceil((lo + hi) / 2);
+          if (ctx.measureText(s.slice(0, mid) + '…').width <= maxW) lo = mid;
+          else hi = mid - 1;
+        }
+        return s.slice(0, Math.max(1, lo)) + '…';
+      }
+
+      function renderExportCanvas() {
+        const analysis = engine.analyzeSchedule(state.courses, { forceSaturday: state.forceSaturday });
+        const pal = EXPORT_THEMES[exportTheme] || EXPORT_THEMES.stone;
+        const isPortrait = exportOrient === 'portrait';
+
+        const W = isPortrait ? 1290 : 2400;
+        const H = isPortrait ? 2292 : 1520;
+        exportCanvas.width = W;
+        exportCanvas.height = H;
+
+        const ctx = exportCanvas.getContext('2d');
+        const sansFont = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable", "Segoe UI", Helvetica, Arial, sans-serif';
+        const monoFont = '"SF Mono", "Cascadia Mono", Consolas, monospace';
+
+        // Background
+        ctx.fillStyle = pal.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const padX = isPortrait ? 54 : 84;
+        const padTop = isPortrait ? 96 : 64;
+        const padBot = isPortrait ? 72 : 64;
+        const innerW = W - padX * 2;
+        const R = isPortrait ? 22 : 26;
+        const strokeW = isPortrait ? 2.2 : 2.5;
+
+        function strokeRoundedCell(x, y, w, h, radius = R) {
+          ctx.beginPath();
+          ctx.roundRect(x, y, w, h, radius);
+          ctx.fillStyle = pal.cell;
+          ctx.fill();
+          ctx.strokeStyle = pal.border;
+          ctx.lineWidth = strokeW;
+          ctx.stroke();
+        }
+
+        let curY = padTop;
+
+        // Top Row: CLASS SCHEDULE | NAME: | CLASS:
+        if (isPortrait) {
+          const titleH = 128;
+          strokeRoundedCell(padX, curY, innerW, titleH);
+          ctx.fillStyle = pal.ink;
+          ctx.font = `600 58px ${sansFont}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('CLASS SCHEDULE', padX + 34, curY + titleH / 2 + 2);
+          curY += titleH;
+
+          const metaH = 104;
+          const halfW = innerW / 2;
+          strokeRoundedCell(padX, curY, halfW, metaH);
+          strokeRoundedCell(padX + halfW, curY, halfW, metaH);
+
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = pal.muted;
+          ctx.font = `600 20px ${sansFont}`;
+          ctx.fillText('NAME:', padX + 24, curY + 20);
+          ctx.fillText('CLASS:', padX + halfW + 24, curY + 20);
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = `600 28px ${sansFont}`;
+          ctx.fillText(truncateCanvasText(ctx, state.studentName || '', halfW - 48), padX + 24, curY + 52);
+          ctx.fillText(truncateCanvasText(ctx, state.classLabel || '', halfW - 48), padX + halfW + 24, curY + 52);
+          curY += metaH;
+        } else {
+          const topH = 156;
+          const titleW = innerW * 0.635;
+          const metaW = (innerW - titleW) / 2;
+
+          strokeRoundedCell(padX, curY, titleW, topH);
+          strokeRoundedCell(padX + titleW, curY, metaW, topH);
+          strokeRoundedCell(padX + titleW + metaW, curY, metaW, topH);
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = `500 76px ${sansFont}`;
+          ctx.textAlign = 'left';
+          ctx.textBaseline = 'middle';
+          ctx.fillText('CLASS SCHEDULE', padX + 44, curY + topH / 2 + 3);
+
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = pal.muted;
+          ctx.font = `600 22px ${sansFont}`;
+          ctx.fillText('NAME:', padX + titleW + 28, curY + 28);
+          ctx.fillText('CLASS:', padX + titleW + metaW + 28, curY + 28);
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = `600 32px ${sansFont}`;
+          ctx.fillText(truncateCanvasText(ctx, state.studentName || '', metaW - 56), padX + titleW + 28, curY + 70);
+          ctx.fillText(truncateCanvasText(ctx, state.classLabel || '', metaW - 56), padX + titleW + metaW + 28, curY + 70);
+          curY += topH;
+        }
+
+        // Day Header Row
+        const dayCount = analysis.gridDays.length;
+        const timeColW = isPortrait ? 132 : 210;
+        const dayColW = (innerW - timeColW) / dayCount;
+        const dayHeadH = isPortrait ? 78 : 76;
+
+        strokeRoundedCell(padX, curY, timeColW, dayHeadH);
+        ctx.fillStyle = pal.ink;
+        ctx.font = `600 ${isPortrait ? 22 : 24}px ${sansFont}`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('TIME', padX + timeColW / 2, curY + dayHeadH / 2 + 1);
+
+        analysis.gridDays.forEach((dayKey, i) => {
+          const x = padX + timeColW + i * dayColW;
+          strokeRoundedCell(x, curY, dayColW, dayHeadH);
+          ctx.fillStyle = pal.ink;
+          const label = isPortrait ? engine.DAY_BY_KEY[dayKey].short.toUpperCase() : engine.DAY_BY_KEY[dayKey].label;
+          ctx.fillText(label, x + dayColW / 2, curY + dayHeadH / 2 + 1);
+        });
+        curY += dayHeadH;
+
+        // Grid Body
+        const notesH = isPortrait ? 210 : 168;
+        const gridStartY = curY;
+        const totalHours = Math.max(1, analysis.endHour - analysis.startHour);
+        const availGridH = H - padBot - notesH - gridStartY;
+        const rowH = availGridH / totalHours;
+
+        for (let r = 0; r < totalHours; r += 1) {
+          const y = gridStartY + r * rowH;
+          const hVal = analysis.startHour + r;
+          strokeRoundedCell(padX, y, timeColW, rowH);
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = `600 ${isPortrait ? 21 : 23}px ${monoFont}`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(engine.formatMinutes(hVal * 60, state.use24h), padX + timeColW / 2, y + rowH / 2 + 1);
+
+          for (let d = 0; d < dayCount; d += 1) {
+            strokeRoundedCell(padX + timeColW + d * dayColW, y, dayColW, rowH);
+          }
+        }
+
+        // Draw Course Blocks on Canvas
+        const gridStartMin = analysis.startHour * 60;
+        analysis.gridDays.forEach((dayKey, dayIdx) => {
+          const colX = padX + timeColW + dayIdx * dayColW;
+          const dayItems = analysis.placedSessions.filter((s) => s.day === dayKey);
+
+          dayItems.forEach((item) => {
+            const laneW = dayColW / item.laneCount;
+            const inset = isPortrait ? 6 : 8;
+            const bx = colX + item.laneIndex * laneW + inset;
+            const bw = laneW - inset * 2;
+            const by = gridStartY + ((item.startMin - gridStartMin) / 60) * rowH + 5;
+            const bh = Math.max(44, ((item.endMin - item.startMin) / 60) * rowH - 10);
+            const br = isPortrait ? 14 : 18;
+
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, br);
+            ctx.fillStyle = item.swatch.hex;
+            ctx.fill();
+
+            ctx.strokeStyle = item.hasHardConflict ? '#FF3B30' : item.swatch.border;
+            ctx.lineWidth = item.hasHardConflict ? 4 : 2;
+            if (item.isOnline) ctx.setLineDash([8, 6]);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Clip inside block
+            ctx.clip();
+
+            const tx = bx + (isPortrait ? 10 : 14);
+            const maxTW = Math.max(24, bw - (isPortrait ? 20 : 28));
+            const compact = item.laneCount > 1 || bh < 96;
+
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'top';
+            ctx.fillStyle = item.swatch.ink;
+            ctx.font = `800 ${compact ? (isPortrait ? 19 : 21) : (isPortrait ? 23 : 27)}px ${sansFont}`;
+            const titleText = item.section && !compact ? `${item.code}  ${item.section}` : item.code;
+            ctx.fillText(truncateCanvasText(ctx, titleText, maxTW), tx, by + (compact ? 8 : 12));
+
+            ctx.fillStyle = item.swatch.inkMuted;
+            ctx.font = `600 ${compact ? (isPortrait ? 14 : 16) : (isPortrait ? 17 : 19)}px ${monoFont}`;
+            ctx.fillText(
+              truncateCanvasText(ctx, engine.formatTimeRange(item.startMin, item.endMin, state.use24h), maxTW),
+              tx,
+              by + (compact ? 33 : 45)
+            );
+
+            if (bh >= 72) {
+              const badgeLabel = item.isOnline ? 'Online' : item.room;
+              const badgeText = item.hasHardConflict
+                ? `${badgeLabel} • Conflict`
+                : (item.flexible && item.hasFlexibleOverlap ? `${badgeLabel} • Sem` : badgeLabel);
+              const badgeY = by + bh - (compact ? 28 : 34);
+              ctx.font = `700 ${compact ? 14 : 17}px ${sansFont}`;
+              const tw = Math.min(maxTW, ctx.measureText(badgeText).width + 18);
+              ctx.fillStyle = item.hasHardConflict ? '#D70015' : item.swatch.pillBg;
+              ctx.beginPath();
+              ctx.roundRect(tx, badgeY, tw, compact ? 22 : 26, 999);
+              ctx.fill();
+
+              ctx.fillStyle = item.hasHardConflict ? '#FFFFFF' : item.swatch.ink;
+              ctx.textBaseline = 'middle';
+              ctx.fillText(truncateCanvasText(ctx, badgeText, tw - 14), tx + 9, badgeY + (compact ? 11 : 13));
+            }
+
+            ctx.restore();
+          });
+        });
+
+        // Bottom NOTES Cell
+        const notesY = gridStartY + availGridH;
+        strokeRoundedCell(padX, notesY, innerW, notesH);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillStyle = pal.muted;
+        ctx.font = `600 ${isPortrait ? 20 : 22}px ${sansFont}`;
+        ctx.fillText('NOTES:', padX + 28, notesY + 24);
+
+        const noteLines = (state.notes || '').split('\n').filter((l) => l.trim() !== '');
+        if (noteLines.length > 0) {
+          ctx.fillStyle = pal.ink;
+          ctx.font = `500 ${isPortrait ? 22 : 24}px ${sansFont}`;
+          noteLines.slice(0, 4).forEach((line, idx) => {
+            ctx.fillText(truncateCanvasText(ctx, line, innerW - 56), padX + 28, notesY + 58 + idx * 32);
+          });
+        }
+      }
+
+      function openExportDialog() {
+        exportTheme = state.boardTheme;
+        exportThemeButtons.forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.exportTheme === exportTheme ? 'true' : 'false');
+        });
+        exportOrientButtons.forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.exportOrient === exportOrient ? 'true' : 'false');
+        });
+        renderExportCanvas();
+        if (typeof exportDialog.showModal === 'function') exportDialog.showModal();
+        else exportDialog.setAttribute('open', '');
+      }
+
+      function closeExportDialog() {
+        if (typeof exportDialog.close === 'function') exportDialog.close();
+        else exportDialog.removeAttribute('open');
+      }
+
+      function downloadCanvasImage(format) {
+        renderExportCanvas();
+        const mime = format === 'jpg' ? 'image/jpeg' : 'image/png';
+        const dataUrl = exportCanvas.toDataURL(mime, 0.95);
+        const slug = (state.classLabel || state.studentName || 'term')
+          .trim()
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '');
+        const filename = `dlsu-schedule-${slug || 'timetable'}-${exportOrient}.${format}`;
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        announce(`Downloaded ${filename}.`);
+      }
+
+      async function printSchedule() {
+        renderExportCanvas();
+        const dataUrl = exportCanvas.toDataURL('image/png');
+        const img = document.createElement('img');
+        img.id = 'print-sheet-img';
+        img.alt = 'DLSU Class Schedule';
+        img.src = dataUrl;
+        printSheet.replaceChildren(img);
+        if (typeof img.decode === 'function') {
+          try { await img.decode(); } catch {}
+        }
+        document.body.classList.add('printing-export');
+        await new Promise((r) => window.requestAnimationFrame(() => window.requestAnimationFrame(r)));
+        const cleanup = () => {
+          document.body.classList.remove('printing-export');
+          printSheet.replaceChildren();
+        };
+        window.addEventListener('afterprint', cleanup, { once: true });
+        window.print();
+      }
+
+      exportOrientButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          exportOrient = btn.dataset.exportOrient;
+          exportOrientButtons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          renderExportCanvas();
+        });
+      });
+
+      exportThemeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          exportTheme = btn.dataset.exportTheme;
+          exportThemeButtons.forEach((b) => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+          renderExportCanvas();
+        });
+      });
+
+      document.getElementById('download-png-btn').addEventListener('click', () => downloadCanvasImage('png'));
+      document.getElementById('download-jpg-btn').addEventListener('click', () => downloadCanvasImage('jpg'));
+      document.getElementById('print-pdf-btn').addEventListener('click', printSchedule);
+      document.getElementById('download-ics-btn').addEventListener('click', () => {
+        const ics = engine.generateIcs(state, {
+          termStart: icsStartDate.value,
+          termEnd: icsEndDate.value,
+          includeFlexible: icsIncludeFlex.checked,
+        });
+        const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'dlsu-class-schedule.ics';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        announce('Downloaded dlsu-class-schedule.ics.');
+      });
+      document.getElementById('close-export-btn').addEventListener('click', closeExportDialog);
+      document.getElementById('close-export-x').addEventListener('click', closeExportDialog);
+
+      // =========================================================================
+      // Global Controls & Wire-up
+      // =========================================================================
+      themeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => applyAppTheme(btn.dataset.themeChoice));
+      });
+
+      boardThemeButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.boardTheme = btn.dataset.boardThemeChoice;
+          persistState();
+          renderAll();
+        });
+      });
+
+      timeFmtButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.use24h = btn.dataset.timefmtChoice === '24h';
+          persistState();
+          renderAll();
+        });
+      });
+
+      toggleSatBtn.addEventListener('click', () => {
+        state.forceSaturday = !state.forceSaturday;
+        persistState();
+        renderAll();
+      });
+
+      boardNameInput.addEventListener('input', () => { state.studentName = boardNameInput.value; persistState(); });
+      boardClassInput.addEventListener('input', () => { state.classLabel = boardClassInput.value; persistState(); });
+      boardNotesInput.addEventListener('input', () => { state.notes = boardNotesInput.value; persistState(); });
+
+      document.getElementById('add-course-btn').addEventListener('click', () => openCourseDialog(null));
+      document.getElementById('open-import-btn').addEventListener('click', () => openImportDialog('image'));
+      document.getElementById('open-export-btn').addEventListener('click', openExportDialog);
+
+      document.getElementById('load-sample-btn').addEventListener('click', () => {
+        undoSnapshot = JSON.parse(JSON.stringify(state.courses));
+        const order = engine.DEFAULT_COLOR_ORDER;
+        state.courses = engine.createSampleCourses().map((c, idx) => ({
+          ...c,
+          colorIndex: order[idx % order.length],
+          customColor: '',
+        }));
+        if (!state.classLabel) state.classLabel = 'Term 2 • AY 2026-2027';
+        if (!state.notes) state.notes = 'LASARE3 & SAS3000 meet on specific seminar dates (non-blocking Wednesday overlap).';
+        persistState();
+        renderAll();
+        showNotice('Loaded the 7-course ArchersHub sample schedule.', true);
+        announce('Loaded sample ArchersHub schedule.');
+      });
+
+      let copyTimer = null;
+      document.getElementById('copy-text-btn').addEventListener('click', async () => {
+        const analysis = engine.analyzeSchedule(state.courses, { forceSaturday: state.forceSaturday });
+        const text = engine.formatPlainTextSummary(state, analysis, state.use24h);
+        const label = document.getElementById('copy-text-label');
+        let ok = false;
+        try {
+          if (navigator.clipboard?.writeText) {
+            await navigator.clipboard.writeText(text);
+            ok = true;
+          }
+        } catch {
+          ok = false;
+        }
+        if (!ok) {
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.cssText = 'position:fixed;opacity:0;';
+          document.body.appendChild(ta);
+          ta.select();
+          try { ok = document.execCommand('copy'); } catch {}
+          document.body.removeChild(ta);
+        }
+        if (copyTimer) clearTimeout(copyTimer);
+        label.textContent = ok ? 'Copied' : 'Copy failed';
+        announce(ok ? 'Copied schedule text.' : 'Could not copy schedule text.');
+        copyTimer = setTimeout(() => { label.textContent = 'Copy text'; }, 2000);
+      });
+
+      document.getElementById('reset-btn').addEventListener('click', () => {
+        if (state.courses.length === 0 && !state.studentName && !state.classLabel && !state.notes) {
+          showNotice('Schedule is already empty.');
+          return;
+        }
+        undoSnapshot = JSON.parse(JSON.stringify(state.courses));
+        state.courses = [];
+        persistState();
+        renderAll();
+        showNotice('Cleared all classes.', true);
+        announce('Cleared all classes.');
+      });
+
+      undoBtn.addEventListener('click', () => {
+        if (!undoSnapshot) return;
+        state.courses = undoSnapshot.map((c, idx) => engine.createCourse(c, idx));
+        undoSnapshot = null;
+        persistState();
+        renderAll();
+        hideNotice();
+        announce('Restored previous classes.');
+      });
+
+      dismissNoticeBtn.addEventListener('click', hideNotice);
+
+      // Backdrop click dismiss for dialogs
+      [courseDialog, importDialog, exportDialog].forEach((dlg) => {
+        dlg.addEventListener('click', (e) => {
+          if (e.target === dlg && typeof dlg.close === 'function') dlg.close();
+        });
+      });
+
+      // Boot
+      initAppTheme();
+      loadState();
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
