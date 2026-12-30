@@ -3,6 +3,8 @@
 A weekly class schedule builder and conflict checker for De La Salle University (DLSU) students. Import your Registered Courses straight from ArchersHub (by screenshot or copy-pasted text), add or edit classes manually, and export a clean rounded-bento timetable as PNG, JPEG, PDF, or an `.ics` calendar file.
 
 - Open online: https://jiasten05.github.io/dlsu-class-schedule/
+- Direct local download (Windows, offline package): https://github.com/Jiasten05/dlsu-class-schedule/releases/download/v1.0.0/DLSU-Class-Schedule-v1.0.0.zip
+- Current version: `v1.0.0` ([Changelog](CHANGELOG.md), [All Releases](https://github.com/Jiasten05/dlsu-class-schedule/releases))
 
 ## Option 1: Use online in your browser (easiest)
 

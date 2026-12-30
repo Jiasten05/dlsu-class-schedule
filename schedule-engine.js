@@ -7,6 +7,8 @@
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
 
+  const APP_VERSION = '1.0.0';
+
   // User's 9-shade DLSU green palette with WCAG AA (>= 4.5:1) verified ink pairings
   const DLSU_GREENS = [
     { index: 0, name: 'Deep Forest', hex: '#276221', ink: '#FFFFFF', inkMuted: 'rgba(255,255,255,0.84)', pillBg: 'rgba(255,255,255,0.18)', border: '#1A4416' },
@@ -929,6 +931,7 @@
   }
 
   return {
+    APP_VERSION,
     DLSU_GREENS,
     MULTI_COLORS,
     ALL_SWATCHES,

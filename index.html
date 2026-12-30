@@ -1795,6 +1795,33 @@
       }
     }
 
+    .app-footer {
+      max-width: 1380px;
+      width: 100%;
+      margin: auto auto 0;
+      padding: 4px 6px 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .app-version-indicator {
+      display: inline-flex;
+      align-items: center;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      line-height: 1.4;
+      letter-spacing: 0.01em;
+      color: var(--label-tertiary);
+      text-decoration: none;
+      transition: color 140ms ease;
+    }
+
+    .app-version-indicator:hover {
+      color: var(--label-primary);
+    }
+
     /* =========================================================================
        Print / PDF Output
        ========================================================================= */
@@ -1823,7 +1850,7 @@
         object-fit: contain;
         margin: 0 auto;
       }
-      .topbar, .rail, .board-controls, .notice-bar { display: none !important; }
+      .topbar, .rail, .board-controls, .notice-bar, .app-footer { display: none !important; }
       .workspace { grid-template-columns: 1fr !important; }
       .hig-card { border: none !important; box-shadow: none !important; }
       .board-scroll { padding: 0 !important; overflow: visible !important; }
@@ -2061,6 +2088,10 @@
         </section>
       </aside>
     </main>
+
+    <footer class="app-footer">
+      <a id="app-version-indicator" class="app-version-indicator" href="https://github.com/Jiasten05/dlsu-class-schedule/releases/tag/v1.0.0" target="_blank" rel="noopener noreferrer" aria-label="DLSU Class Schedule Generator version 1.0.0">v1.0.0</a>
+    </footer>
 
     <div id="live-announcer" class="sr-only" aria-live="polite"></div>
   </div>
@@ -4216,6 +4247,21 @@
       initAppTheme();
       loadState();
       renderAll();
+
+      const versionIndicatorEl = document.getElementById('app-version-indicator');
+      function updateVersionIndicator() {
+        if (!versionIndicatorEl) return;
+        const host = window.location.hostname;
+        const isLocal = window.location.protocol === 'file:' || host === '127.0.0.1' || host === 'localhost';
+        const modeLabel = isLocal
+          ? 'Offline'
+          : (navigator.onLine === false ? 'Offline' : 'Live');
+        versionIndicatorEl.textContent = `v${engine.APP_VERSION} · ${modeLabel}`;
+        versionIndicatorEl.setAttribute('aria-label', `DLSU Class Schedule Generator version ${engine.APP_VERSION} (${modeLabel})`);
+      }
+      updateVersionIndicator();
+      window.addEventListener('online', updateVersionIndicator);
+      window.addEventListener('offline', updateVersionIndicator);
     })();
   </script>
 </body>
